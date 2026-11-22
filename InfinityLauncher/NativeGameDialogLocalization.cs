@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json.Linq;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public partial class MessageHandler
 {

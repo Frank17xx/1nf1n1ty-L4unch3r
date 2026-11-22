@@ -11,7 +11,7 @@ Write-Host "`n  Vortex Launcher Build" -ForegroundColor Yellow
 Write-Host "  =====================`n" -ForegroundColor Yellow
 
 Write-Host "Building Launcher ($Configuration)..." -ForegroundColor Cyan
-dotnet publish "$root\CypressLauncher.csproj" -c $Configuration -f net8.0-windows -r win-x64 --self-contained true -o "$outDir" /p:LangVersion=latest --nologo -v minimal
+dotnet publish "$root\InfinityLauncher.csproj" -c $Configuration -f net8.0-windows -r win-x64 --self-contained true -o "$outDir" /p:LangVersion=latest --nologo -v minimal
 if ($LASTEXITCODE -ne 0) { Write-Host "  Build FAILED" -ForegroundColor Red; exit 1 }
 
 # Copy supporting files

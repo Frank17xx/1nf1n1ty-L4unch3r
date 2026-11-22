@@ -13,7 +13,7 @@ using NSec.Cryptography;
 using Microsoft.Win32;
 #endif
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public partial class MessageHandler
 {

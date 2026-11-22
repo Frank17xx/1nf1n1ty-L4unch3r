@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public class GameInstance : IDisposable
 {

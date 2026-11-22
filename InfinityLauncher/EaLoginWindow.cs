@@ -14,7 +14,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 #endif
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 internal sealed record EaLoginWindowResult(string? Code, string? Error, bool Cancelled);
 

@@ -3,7 +3,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public static class PatchManager
 {

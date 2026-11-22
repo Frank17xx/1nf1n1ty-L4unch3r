@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using Newtonsoft.Json.Linq;
 using Photino.NET;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public partial class MessageHandler
 {

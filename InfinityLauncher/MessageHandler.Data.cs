@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using Newtonsoft.Json.Linq;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public partial class MessageHandler
 {

@@ -13,7 +13,7 @@ using Newtonsoft.Json.Linq;
 using Microsoft.Win32;
 #endif
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public partial class MessageHandler
 {

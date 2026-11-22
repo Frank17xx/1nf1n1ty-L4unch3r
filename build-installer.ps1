@@ -36,7 +36,7 @@ if (Test-Path -LiteralPath $publishDir) {
 New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
 New-Item -ItemType Directory -Path $distributionDir -Force | Out-Null
 
-& dotnet publish (Join-Path $root 'CypressLauncher.csproj') `
+& dotnet publish (Join-Path $root 'InfinityLauncher.csproj') `
     -c $Configuration -f net8.0-windows -r win-x64 --self-contained true `
     -o $publishDir /p:LangVersion=latest --nologo -v minimal
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }

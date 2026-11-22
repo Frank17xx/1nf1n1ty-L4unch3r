@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>Infinity Launcher</AssemblyName>
     <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
@@ -71,8 +71,8 @@
   </ItemGroup>
   <!-- Exclude resx with non-string resources from net8.0 (they use System.Drawing types) -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <EmbeddedResource Remove="CypressLauncher.Properties.Resources.resx" />
-    <EmbeddedResource Remove="CypressLauncher\LaunchWindow.resx" />
+    <EmbeddedResource Remove="InfinityLauncher.Properties.Resources.resx" />
+    <EmbeddedResource Remove="InfinityLauncher\LaunchWindow.resx" />
   </ItemGroup>
   <!-- patch icon into apphost exe (SDK doesn't do this for framework-dependent builds) -->
   <Target Name="PatchAppHostIcon" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT' and Exists('$(OutputPath)$(AssemblyName).exe')">

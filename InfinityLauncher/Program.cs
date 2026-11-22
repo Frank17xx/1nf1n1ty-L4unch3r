@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using Photino.NET;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 internal static class Program
 {
@@ -207,7 +207,7 @@ internal static class Program
 				"FF" + GetInitialThemeBackground(colorTheme).TrimStart('#').ToUpperInvariant(),
 				EnvironmentVariableTarget.Process);
 			string iconPath = Path.Combine(AppContext.BaseDirectory, "assets", "infinityicons", "ico", "Infinity.ico");
-			string webViewSessionsRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CypressLauncher", "WebView2Sessions");
+			string webViewSessionsRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "InfinityLauncher", "WebView2Sessions");
 			CleanupStaleWebViewSessions(webViewSessionsRoot, Environment.ProcessId);
 			string webViewDataPath = Path.Combine(webViewSessionsRoot, "session-" + Environment.ProcessId);
 			Directory.CreateDirectory(webViewDataPath);

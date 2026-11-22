@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using System.Reflection;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 internal static class ResourceBuilder
 {

@@ -6,7 +6,7 @@ using System.Linq;
 using Microsoft.Win32;
 using Newtonsoft.Json.Linq;
 
-namespace CypressLauncher;
+namespace InfinityLauncher;
 
 public partial class MessageHandler
 {

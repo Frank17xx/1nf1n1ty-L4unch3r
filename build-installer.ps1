@@ -61,18 +61,19 @@ foreach ($name in @('Infinity_GW1.dll', 'Infinity_GW2.dll', 'Infinity_BFN.dll'))
     }
 }
 
-$compiler = Find-InnoCompiler
-Write-Host 'Building the Windows setup installer...' -ForegroundColor Cyan
-& $compiler "/DSourceDir=$publishDir" $installerScript
-if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
-
 $version = '1.0.0'
 $assemblyInfo = Join-Path $root 'Properties\AssemblyInfo.cs'
 if (Test-Path -LiteralPath $assemblyInfo) {
     $match = Select-String -LiteralPath $assemblyInfo -Pattern 'AssemblyVersion\("([0-9.]+)"\)'
     if ($match -and $match.Matches.Count -gt 0) { $version = ([Version]$match.Matches[0].Groups[1].Value).ToString(3) }
 }
-$installerPath = Join-Path $distributionDir "Infinity-Launcher-Setup-$version.exe"
+
+$compiler = Find-InnoCompiler
+Write-Host 'Building the Windows setup installer...' -ForegroundColor Cyan
+& $compiler "/DSourceDir=$publishDir" "/DMyAppVersion=$version" $installerScript
+if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+$installerPath = Join-Path $distributionDir 'Infinity-Launcher-Setup.exe'
 if (-not (Test-Path -LiteralPath $installerPath)) { throw "Installer output was not created: $installerPath" }
 Write-Host "`nInstaller ready: $installerPath" -ForegroundColor Green
 Write-Host ('Size: {0:N1} MB' -f ((Get-Item -LiteralPath $installerPath).Length / 1MB))

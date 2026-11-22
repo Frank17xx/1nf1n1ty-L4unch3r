@@ -49,9 +49,28 @@ Output goes to `build/`. You'll also need `courgette.exe`, the `.patch` files, a
 
 ## Releases and update notices
 
-The launcher checks the latest **public GitHub Release** in `Frank17xx/Infinity-Launcher` when it starts. It only shows a notice when the release tag is newer than the launcher's assembly version. The notice opens the release page so the user can download and replace the launcher; updates are not silently installed.
+The launcher checks the HTTPS `manifestUrl` in `update-feed.json` at startup. The manifest is a public `latest.json` file in Cloudflare R2; the source repository stays private. A newer version shows the localized update banner and opens the versioned ZIP download. The launcher does not install updates silently.
 
-To publish an update, increment `AssemblyVersion` and `AssemblyFileVersion` in `Properties/AssemblyInfo.cs`, push the changes to `main`, then push a matching version tag such as `v1.0.1`. The GitHub Actions workflow builds a self-contained Windows x64 package and attaches `Infinity-v1.0.1.zip` to that release. The first public release must be created manually or by pushing its tag; after that, older launchers can detect newer releases.
+### One-time Cloudflare setup
+
+Create an R2 bucket, enable public reads for it, and use its public URL as `R2_PUBLIC_BASE_URL`. For production, Cloudflare recommends a custom domain; the managed `r2.dev` address is intended for testing and can be throttled. Only `latest.json` and the ZIP files under `releases/` are public. The bucket root does not need directory listing.
+
+In the private GitHub repository, add these Actions variables:
+
+- `R2_BUCKET_NAME`: the bucket name.
+- `R2_PUBLIC_BASE_URL`: the HTTPS public base URL, without a trailing slash.
+
+Add these Actions secrets using an R2 API token scoped to this bucket with object read/write/delete access:
+
+- `R2_ACCOUNT_ID`
+- `R2_ACCESS_KEY_ID`
+- `R2_SECRET_ACCESS_KEY`
+
+### Publishing future versions
+
+Update `AssemblyVersion` and `AssemblyFileVersion` in `Properties/AssemblyInfo.cs`, push to `main`, then push a tag such as `v1.0.1`. GitHub Actions builds the self-contained Windows x64 package, uploads it to R2, and writes `latest.json` with its version, download URL, and SHA-256. It keeps the three newest ZIPs in the bucket. No source files or GitHub Releases are made public.
+
+The first R2-enabled launcher release is a bootstrap: users on older builds must receive that build once through the existing distribution method. After that, the launcher will find later releases through R2 automatically.
 
 ## Credits
 

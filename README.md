@@ -38,6 +38,10 @@ Built with [Photino.NET](https://www.tryphotino.io/) (HTML/CSS/JS frontend, C# b
 **Requirements:** Visual Studio 2022+ with the .NET desktop development workload, or just the .NET 8 SDK.
 
 ```powershell
+# Build the Windows installer
+
+Run `.uild-installer.ps1` in PowerShell. It publishes a self-contained Windows x64 build and creates `build-infinity-serverlist-fix\Infinity-Launcher-Setup-1.0.0.exe`. Install Inno Setup 6 once on the build computer. For later launcher changes, rerun the script and share the newly generated installer.
+
 # Build via script
 .\build.ps1
 
@@ -46,31 +50,6 @@ dotnet publish CypressLauncher.csproj -c Release -f net8.0-windows -o build /p:L
 ```
 
 Output goes to `build/`. You'll also need `courgette.exe`, the `.patch` files, and the server DLLs in the same directory for a working release.
-
-## Releases and update notices
-
-The launcher checks the HTTPS `manifestUrl` in `update-feed.json` at startup. The manifest is a public `latest.json` file in Cloudflare R2; the source repository stays private. A newer version shows the localized update banner and opens the versioned ZIP download. The launcher does not install updates silently.
-
-### One-time Cloudflare setup
-
-Create an R2 bucket, enable public reads for it, and use its public URL as `R2_PUBLIC_BASE_URL`. For production, Cloudflare recommends a custom domain; the managed `r2.dev` address is intended for testing and can be throttled. Only `latest.json` and the ZIP files under `releases/` are public. The bucket root does not need directory listing.
-
-In the private GitHub repository, add these Actions variables:
-
-- `R2_BUCKET_NAME`: the bucket name.
-- `R2_PUBLIC_BASE_URL`: the HTTPS public base URL, without a trailing slash.
-
-Add these Actions secrets using an R2 API token scoped to this bucket with object read/write/delete access:
-
-- `R2_ACCOUNT_ID`
-- `R2_ACCESS_KEY_ID`
-- `R2_SECRET_ACCESS_KEY`
-
-### Publishing future versions
-
-Update `AssemblyVersion` and `AssemblyFileVersion` in `Properties/AssemblyInfo.cs`, push to `main`, then push a tag such as `v1.0.1`. GitHub Actions builds the self-contained Windows x64 package, uploads it to R2, and writes `latest.json` with its version, download URL, and SHA-256. It keeps the three newest ZIPs in the bucket. No source files or GitHub Releases are made public.
-
-The first R2-enabled launcher release is a bootstrap: users on older builds must receive that build once through the existing distribution method. After that, the launcher will find later releases through R2 automatically.
 
 ## Credits
 

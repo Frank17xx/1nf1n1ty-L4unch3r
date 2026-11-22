@@ -197,9 +197,6 @@ public partial class MessageHandler
 			string? type = (string?)msg["type"];
 			switch (type)
 			{
-				case "checkForUpdates":
-					OnCheckForUpdates();
-					break;
 				case "checkAuth":
 					OnCheckAuth();
 					break;

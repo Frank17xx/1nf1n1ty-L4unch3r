@@ -35,7 +35,6 @@ window.external.receiveMessage(function (msg) {
             }
             break;
         case 'status': showStatus(data.text, data.level || 'info'); break;
-        case 'updateCheckResult': handleUpdateCheckResult(data); break;
         case 'gameDir': setGameDir(data.path); break;
         case 'loadUserData': loadUserData(data); break;
         case 'translations':
@@ -146,40 +145,6 @@ window.external.receiveMessage(function (msg) {
         showStatus('JS Error: ' + e.message, 'error');
     }
 });
-
-let availableLauncherUpdate = null;
-function handleUpdateCheckResult(data) {
-    if (!data.available || !data.version || !data.url) return;
-    try {
-        if (localStorage.getItem('infinity_update_dismissed') === data.version) return;
-    } catch (_) { }
-    availableLauncherUpdate = data;
-    renderLauncherUpdateBanner();
-}
-function renderLauncherUpdateBanner() {
-    const banner = document.getElementById('updateBanner');
-    const description = document.getElementById('updateBannerDescription');
-    if (!banner || !description || !availableLauncherUpdate) return;
-    const template = typeof t === 'function' ? t('updates.available_desc') : 'Version {version} is available (you have {current}).';
-    description.textContent = template
-        .replace(/\{version\}/g, availableLauncherUpdate.version)
-        .replace(/\{current\}/g, availableLauncherUpdate.currentVersion || '');
-    banner.style.display = 'flex';
-}
-function openLauncherUpdate() {
-    if (availableLauncherUpdate?.url) send('openExternal', { url: availableLauncherUpdate.url });
-}
-function dismissLauncherUpdate() {
-    if (availableLauncherUpdate?.version) {
-        try { localStorage.setItem('infinity_update_dismissed', availableLauncherUpdate.version); } catch (_) { }
-    }
-    const banner = document.getElementById('updateBanner');
-    if (banner) banner.style.display = 'none';
-}
-window.handleUpdateCheckResult = handleUpdateCheckResult;
-window.renderLauncherUpdateBanner = renderLauncherUpdateBanner;
-window.openLauncherUpdate = openLauncherUpdate;
-window.dismissLauncherUpdate = dismissLauncherUpdate;
 
 (function() {
     var dragging = false;

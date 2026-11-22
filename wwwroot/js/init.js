@@ -29,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     window._requestedI18nLang = initialLanguage;
     send('getTranslations', { lang: initialLanguage });
-    send('checkForUpdates', {});
     send('checkTos', {});
 });
 

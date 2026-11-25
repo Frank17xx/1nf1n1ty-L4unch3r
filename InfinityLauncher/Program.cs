@@ -189,6 +189,7 @@ internal static class Program
 	[STAThread]
 	private static void Main(string[] args)
 	{
+		Velopack.VelopackApp.Build().Run();
 		try
 		{
 #if WINDOWS

@@ -238,31 +238,11 @@
                         <span class="field-hint" id="serverIPHint" data-i18n="join.server_address_hint">Use the host's direct IP or VPN address</span>
                     </div>
                     <div class="form-group full-width">
-                        <label class="field-label"><span data-i18n="join.connection_path_label">Connection Path</span></label>
                         <input type="hidden" id="joinRelayMode" value="Direct">
-                        <div class="segmented-control relay-mode-control" data-relay-mode-group="join">
-                            <button type="button" class="segmented-btn relay-pill active" data-value="Direct" onclick="setRelayMode('join', 'Direct')"><span data-i18n="join.direct_vpn">Direct / VPN</span></button>
-                            <button type="button" class="segmented-btn relay-pill" data-value="Relay" onclick="setRelayMode('join', 'Relay')"><span data-i18n="join.relay">Relay</span></button>
-                        </div>
-                        <span class="field-hint"><span data-i18n="join.connection_hint">Use Direct for LAN, public IP, or VPN tools like Radmin/Hamachi. Use Relay for a dedicated Infinity relay.</span></span>
-                    </div>
-                    <div class="form-group full-width relay-config" id="joinRelayConfig" style="display:none;">
-                        <label class="field-label" for="joinRelayCode"><span data-i18n="join.relay_code_label">Relay Code</span></label>
-                        <div class="relay-code-input-row">
-                            <input type="text" id="joinRelayCode" class="text-input relay-code-field" placeholder="e.g. K7X2MF" maxlength="10" oninput="this.value=this.value.toUpperCase(); autoResolveRelayCode();" data-i18n-placeholder="join.relay_code_placeholder">
-                            <button type="button" class="btn btn-secondary" onclick="resolveRelayCode()"><span data-i18n="join.relay_verify">Verify</span></button>
-                        </div>
-                        <span class="field-hint" id="joinRelayCodeHint" data-i18n="join.relay_code_hint">Enter the code the host gave you. It will auto-verify.</span>
-                        <div id="joinRelayResolved" class="relay-resolved-info" style="display:none;"></div>
                         <input type="hidden" id="joinRelayPreset" value="custom">
                         <input type="hidden" id="joinRelayKey">
-                        <input type="hidden" id="joinRelayAddress" value="relay.v0e.dev:25200">
-                        <details class="relay-advanced">
-                            <summary><span data-i18n="join.relay_advanced">Advanced</span></summary>
-                            <label class="field-label" for="joinRelayAddressManual"><span data-i18n="join.relay_host_label">Relay Host (override)</span></label>
-                            <input type="text" id="joinRelayAddressManual" class="text-input" placeholder="relay.your-vps.example:25200" data-i18n-placeholder="join.relay_host_placeholder">
-                            <span class="field-hint" id="joinRelayHint" data-i18n="join.relay_host_hint">Only needed if the host runs a custom relay server.</span>
-                        </details>
+                        <input type="hidden" id="joinRelayAddress" value="">
+                        <span class="field-hint"><span data-i18n="join.connection_hint">Connect directly using the host's Radmin VPN IP. Both players must be on the same Radmin network.</span></span>
                     </div>
                     <div class="form-group">
                         <label class="field-label" for="serverPassword"><span data-i18n="join.password_label">Server Password</span></label>
@@ -534,21 +514,13 @@
                             <span class="field-hint" id="deviceIPHint" data-i18n="host.bind_address_hint">Auto-detected for you. Only change this if you want to bind to a different adapter, such as a VPN.</span>
                             <span class="field-note" id="deviceIPDetectedNote" style="display:none;"></span>
                         </div>
-                        <div class="form-group full-width">
-                            <label class="toggle-row">
-                                <input type="checkbox" id="hostUseEuRelay" class="toggle-input" onchange="onEuRelayToggled()">
-                                <span class="toggle-slider"></span>
-                                <span><svg width="14" height="10" viewBox="0 0 14 10" style="vertical-align:-1px;margin-right:3px;"><defs><clipPath id="flagClip"><rect width="14" height="10" rx="2"/></clipPath></defs><g clip-path="url(#flagClip)"><rect width="14" height="10" fill="#000"/><rect y="3.33" width="14" height="3.34" fill="#D00"/><rect y="6.67" width="14" height="3.33" fill="#FC0"/></g></svg><span data-i18n="host.eu_relay_label">Use EU Relay</span></span>
-                            </label>
-                            <span class="field-hint" data-i18n="host.eu_relay_hint">Tunnels traffic through the public EU relay so you don't need to port-forward. A fresh relay lease is generated automatically when you start the server.</span>
-                            <input type="hidden" id="hostRelayMode" value="Direct">
-                            <input type="hidden" id="hostRelayPreset" value="custom">
-                            <input type="hidden" id="hostRelayAddress" value="">
-                            <input type="hidden" id="hostRelayKey">
-                            <input type="hidden" id="hostRelayJoinLink">
-                            <input type="hidden" id="hostRelayCode">
-                            <input type="hidden" id="hostRelayServerName">
-                        </div>
+                        <input type="hidden" id="hostRelayMode" value="Direct">
+                        <input type="hidden" id="hostRelayPreset" value="custom">
+                        <input type="hidden" id="hostRelayAddress" value="">
+                        <input type="hidden" id="hostRelayKey">
+                        <input type="hidden" id="hostRelayJoinLink">
+                        <input type="hidden" id="hostRelayCode">
+                        <input type="hidden" id="hostRelayServerName">
                         <div class="form-group">
                             <label class="field-label" for="dedicatedPassword"><span data-i18n="host.password_label">Server Password</span></label>
                             <input type="password" id="dedicatedPassword" class="text-input" placeholder="Leave blank for open server" data-i18n-placeholder="host.password_placeholder">
@@ -564,22 +536,6 @@
                                 <span><span data-i18n="host.listed_browser_label">Listed in Server Browser</span></span>
                             </label>
                             <span class="field-hint"><span data-i18n="host.listed_browser_hint">When enabled, your server will appear in the public Infinity server browser.</span></span>
-                        </div>
-                        <div class="form-group full-width">
-                            <label class="toggle-row">
-                                <input type="checkbox" id="hostUseGCBDB" class="toggle-input" checked onchange="send('setUseGlobalBanDB', {enabled: this.checked})">
-                                <span class="toggle-slider"></span>
-                                <span><span data-i18n="host.global_ban_db_label">Use Global Ban Database</span> (GCBDB)</span>
-                            </label>
-                            <span class="field-hint" data-i18n="host.global_ban_db_quick_hint">Automatically checks joining players against the Infinity global ban database. Known cheaters are kicked on connect.</span>
-                        </div>
-                        <div class="form-group full-width">
-                            <label class="toggle-row">
-                                <input type="checkbox" id="blockIdNames" class="toggle-input">
-                                <span class="toggle-slider"></span>
-                                <span><span data-i18n="host.block_id_label">Block ID_ Usernames</span></span>
-                            </label>
-                            <span class="field-hint" data-i18n="host.block_id_hint">Reject players whose name starts with ID_ (commonly used to cover the screen with long strings).</span>
                         </div>
                         <div class="form-group full-width">
                             <label class="field-label"><span data-i18n="host.motd_label">MOTD</span></label>

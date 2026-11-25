@@ -122,12 +122,7 @@ function requestBrowserPing(key) {
     var server = findBrowserServer(key);
     if (!server) return;
     browserPingRequested[key] = true;
-    var request = { address: key };
-    if (server.relayAddress && server.relayKey) {
-        request.relayAddress = server.relayAddress;
-        request.relayKey = server.relayKey;
-    }
-    send('checkServer', request);
+    send('checkServer', { address: key });
 }
 
 function observeVisibleBrowserIcons(container) {
@@ -179,6 +174,8 @@ function filterBrowserList() {
     var minPlayers = Math.max(0, parseInt((document.getElementById('browserMinPlayers') || {}).value, 10) || 0);
 
     var filtered = browserServers.filter(function (s) {
+        // This build supports direct/Radmin VPN sessions only.
+        if (s.relayAddress || s.relayKey || s.relayCode || s.connectionMode === 'Relay' || s.isRelay) return false;
         if (gameFilter && s.game !== gameFilter) return false;
         if (typeFilter === 'modded' && !s.modded) return false;
         if (typeFilter === 'vanilla' && s.modded) return false;
@@ -301,8 +298,7 @@ function renderBrowserList(servers) {
         }
         html += '</div>';
         html += '<div class="browser-entry-meta">';
-        var isRelay = s.relayAddress && s.relayKey;
-        html += escapeHtml(isRelay ? t('browser.via_relay') : (s.gamePort && s.gamePort !== 25200 ? s.address + ':' + s.gamePort : s.address));
+        html += escapeHtml(s.gamePort && s.gamePort !== 25200 ? s.address + ':' + s.gamePort : s.address);
         var displayServer = { game: game, level: s.level, mode: s.mode };
         if (live) { if (live.level) displayServer.level = live.level; if (live.mode) displayServer.mode = live.mode; }
         var mapLabel = displayServer.level ? resolveLevelName(game, displayServer.level) : '';
@@ -379,31 +375,12 @@ function onBrowserEntryClick(address) {
     if (server && ['GW1', 'GW2', 'BFN'].indexOf(server.game) !== -1 && server.game !== getGame()) {
         selectGame(server.game);
     }
-    if (server && server.relayAddress && server.relayKey) {
-        // relay server - auto-configure relay join
-        setRelayMode('join', 'Relay');
-        document.getElementById('joinRelayAddress').value = server.relayAddress;
-        document.getElementById('joinRelayKey').value = server.relayKey;
-        var codeField = document.getElementById('joinRelayCode');
-        if (codeField) codeField.value = server.relayCode || '';
-        var hintEl = document.getElementById('joinRelayCodeHint');
-        if (hintEl) hintEl.textContent = t('browser.autofilled_relay');
-        var infoEl = document.getElementById('joinRelayResolved');
-        if (infoEl) {
-            infoEl.style.display = '';
-            infoEl.innerHTML = '<strong>' + escapeHtml(server.motd || 'Server') + '</strong> <span class="text-muted">(' + escapeHtml(server.game || '?') + ' via relay)</span>';
-        }
-    } else {
-        // direct server
-        setRelayMode('join', 'Direct');
-        var input = document.getElementById('serverIP');
-        if (input) input.value = address.replace(/:.*$/, '');
-        // stash the gamePort so joinServer can use it
-        var cached = typeof browserPlayerCache !== 'undefined' && typeof serverStatusCache !== 'undefined' ? serverStatusCache[address] : null;
-        var server = findBrowserServer(address);
-        window._selectedBrowserGamePort = (cached && cached.gamePort) ? cached.gamePort : (server && server.gamePort) ? server.gamePort : 0;
-        console.log('[browser] click', address, 'cached:', cached, 'gamePort:', window._selectedBrowserGamePort);
-    }
+    // Relay-only entries are filtered from this browser. Join by direct IP.
+    var input = document.getElementById('serverIP');
+    if (input) input.value = address.replace(/:.*$/, '');
+    var cached = typeof browserPlayerCache !== 'undefined' && typeof serverStatusCache !== 'undefined' ? serverStatusCache[address] : null;
+    window._selectedBrowserGamePort = (cached && cached.gamePort) ? cached.gamePort : (server && server.gamePort) ? server.gamePort : 0;
+    console.log('[browser] click', address, 'cached:', cached, 'gamePort:', window._selectedBrowserGamePort);
     // if passworded, pop the modal so they don't have to click join first
     if (server && server.hasPassword) {
         showPasswordModal(address);

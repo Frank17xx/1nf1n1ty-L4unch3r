@@ -104,9 +104,9 @@ function joinServer() {
             return;
         }
     }
-    parseRelayLink('join');
-    const joinMode = document.getElementById('joinRelayMode').value;
-    const serverIPVal = joinMode === 'Relay' ? '' : document.getElementById('serverIP').value;
+    // This build connects through the host's Radmin VPN address only.
+    const joinMode = 'Direct';
+    const serverIPVal = document.getElementById('serverIP').value;
     // include gamePort from cache if we have it, so the launcher can pass the right port
     var cachedStatus = typeof serverStatusCache !== 'undefined' ? serverStatusCache[serverIPVal] : null;
     var gamePort = cachedStatus && cachedStatus.gamePort ? cachedStatus.gamePort : 0;
@@ -118,9 +118,6 @@ function joinServer() {
         serverIP: serverIPVal,
         gamePort: gamePort,
         joinConnectionMode: joinMode,
-        joinRelayPreset: document.getElementById('joinRelayPreset').value,
-        joinRelayAddress: document.getElementById('joinRelayAddress').value,
-        joinRelayKey: document.getElementById('joinRelayKey').value,
         serverPassword: document.getElementById('serverPassword').value,
         fov: document.getElementById('fov').value,
         additionalArgs: document.getElementById('additionalArgs').value,
@@ -139,12 +136,7 @@ function getLoadscreenOverrides() {
 }
 
 function startServer() {
-    // if EU relay is on, get a fresh lease first then start
-    var euRelay = document.getElementById('hostUseEuRelay');
-    if (euRelay && euRelay.checked) {
-        requestRelayLeaseAndStart();
-        return;
-    }
+    // This build hosts direct over the selected adapter (Radmin VPN).
     doStartServer();
 }
 
@@ -154,13 +146,7 @@ function doStartServer() {
     const lsOverrides = getLoadscreenOverrides();
     send('startServer', {
         deviceIP: document.getElementById('deviceIP').value,
-        hostConnectionMode: document.getElementById('hostRelayMode').value,
-        hostRelayPreset: document.getElementById('hostRelayPreset').value,
-        hostRelayAddress: document.getElementById('hostRelayAddress').value,
-        hostRelayKey: document.getElementById('hostRelayKey').value,
-        hostRelayServerName: document.getElementById('hostRelayServerName').value,
-        hostRelayJoinLink: document.getElementById('hostRelayJoinLink').value,
-        hostRelayCode: document.getElementById('hostRelayCode').value,
+        hostConnectionMode: 'Direct',
         level: document.getElementById('level').value,
         inclusion: document.getElementById('inclusion').value,
         startPoint: document.getElementById('startPoint').value,
@@ -176,7 +162,6 @@ function doStartServer() {
         serverName: getMotdRaw(),
         serverIcon: document.getElementById('serverIconData').value,
         listedInBrowser: document.getElementById('listedInBrowser').checked,
-        blockIdNames: document.getElementById('blockIdNames').checked,
         modpackUrl: document.getElementById('modpackUrl').value,
         loadScreenGameMode: lsOverrides.mode || '',
         loadScreenLevelName: lsOverrides.name || '',
@@ -212,36 +197,22 @@ function loadUserData(data) {
         send('getTranslations', { lang: data.language });
     }
     if (data.serverIP !== undefined) document.getElementById('serverIP').value = data.serverIP;
-    // Start on Direct / VPN each time the launcher opens. Relay remains available
-    // as an explicit per-session choice from the Join screen.
+    // Keep the connection path direct; this build uses Radmin VPN addresses.
     document.getElementById('joinRelayMode').value = 'Direct';
-    if (data.joinRelayPreset !== undefined) document.getElementById('joinRelayPreset').value = data.joinRelayPreset;
-    if (data.joinRelayAddress !== undefined) document.getElementById('joinRelayAddress').value = data.joinRelayAddress;
-    if (data.joinRelayKey !== undefined) document.getElementById('joinRelayKey').value = data.joinRelayKey;
+    document.getElementById('joinRelayPreset').value = 'custom';
+    document.getElementById('joinRelayAddress').value = '';
+    document.getElementById('joinRelayKey').value = '';
     if (data.serverPassword !== undefined) document.getElementById('serverPassword').value = data.serverPassword;
     if (data.additionalArgs !== undefined) document.getElementById('additionalArgs').value = data.additionalArgs;
     if (data.gameDir) setGameDir(data.gameDir);
     if (data.deviceIP !== undefined) document.getElementById('deviceIP').value = data.deviceIP;
-    if (data.hostConnectionMode !== undefined) {
-        document.getElementById('hostRelayMode').value = normalizeConnectionMode(data.hostConnectionMode);
-        var isRelay = normalizeConnectionMode(data.hostConnectionMode) === 'Relay';
-        var euToggle = document.getElementById('hostUseEuRelay');
-        if (euToggle) euToggle.checked = isRelay;
-    }
-    if (data.hostRelayPreset !== undefined) document.getElementById('hostRelayPreset').value = data.hostRelayPreset;
-    if (data.hostRelayAddress !== undefined) document.getElementById('hostRelayAddress').value = data.hostRelayAddress;
-    if (data.hostRelayKey !== undefined) document.getElementById('hostRelayKey').value = data.hostRelayKey;
-    if (data.hostRelayServerName !== undefined) document.getElementById('hostRelayServerName').value = data.hostRelayServerName;
-    if (data.hostRelayJoinLink !== undefined) document.getElementById('hostRelayJoinLink').value = data.hostRelayJoinLink;
-    if (data.hostRelayCode !== undefined) {
-        document.getElementById('hostRelayCode').value = data.hostRelayCode;
-        if (data.hostRelayCode) {
-            var codeVal = document.getElementById('hostRelayCodeValue');
-            if (codeVal) codeVal.textContent = data.hostRelayCode;
-            var codeDisp = document.getElementById('hostRelayCodeDisplay');
-            if (codeDisp) codeDisp.style.display = '';
-        }
-    }
+    document.getElementById('hostRelayMode').value = 'Direct';
+    document.getElementById('hostRelayPreset').value = 'custom';
+    document.getElementById('hostRelayAddress').value = '';
+    document.getElementById('hostRelayKey').value = '';
+    document.getElementById('hostRelayJoinLink').value = '';
+    document.getElementById('hostRelayCode').value = '';
+    document.getElementById('hostRelayServerName').value = '';
     if (data.dedicatedPassword !== undefined) document.getElementById('dedicatedPassword').value = data.dedicatedPassword;
     if (data.listedInBrowser !== undefined) document.getElementById('listedInBrowser').checked = data.listedInBrowser;
     if (data.playerCount !== undefined) document.getElementById('playerCount').value = data.playerCount;

@@ -36,17 +36,6 @@ function docJoining() {
         + step(2, '', t('docs.join_browser_step2'))
         + step(3, '', t('docs.join_browser_step3'))
         + '</div></div>'
-        + '<div class="info-card" style="margin-top:12px;"><h5>' + t('docs.join_direct_title') + '</h5><div class="steps compact">'
-        + step(1, '', t('docs.join_direct_step1'))
-        + step(2, '', t('docs.join_direct_step2'))
-        + step(3, '', t('docs.join_direct_step3'))
-        + step(4, '', t('docs.join_direct_step4'))
-        + '</div></div>'
-        + '<div class="info-card" style="margin-top:12px;"><h5>' + t('docs.join_relay_title') + '</h5><p style="margin-bottom:8px;font-size:12px;color:var(--text-muted);">' + t('docs.join_relay_intro') + '</p><div class="steps compact">'
-        + step(1, '', t('docs.join_relay_step1'))
-        + step(2, '', t('docs.join_relay_step2'))
-        + step(3, '', t('docs.join_relay_step3'))
-        + '</div></div>'
         + '<div class="info-card" style="margin-top:12px;"><h5>' + t('docs.join_vpn_title') + '</h5><p style="margin-bottom:8px;font-size:12px;color:var(--text-muted);">' + t('docs.join_vpn_intro') + '</p><div class="steps compact">'
         + step(1, '', t('docs.join_vpn_step1'))
         + step(2, '', t('docs.join_vpn_step2'))
@@ -55,20 +44,7 @@ function docJoining() {
 
 function docHosting() {
     return '<div class="docs-section active"><h3>' + t('docs.hosting_title') + '</h3>'
-        + '<div class="info-card"><h5>' + t('docs.host_relay_title') + '</h5><p style="margin-bottom:8px;font-size:12px;color:var(--text-muted);">' + t('docs.host_relay_intro') + '</p><div class="steps compact">'
-        + step(1, '', t('docs.host_relay_step1'))
-        + step(2, '', t('docs.host_relay_step2'))
-        + step(3, '', t('docs.host_relay_step3'))
-        + step(4, '', t('docs.host_relay_step4'))
-        + '</div></div>'
-        + '<div class="info-card" style="margin-top:12px;"><h5>' + t('docs.host_portfwd_title') + '</h5><div class="steps compact">'
-        + step(1, '', t('docs.host_portfwd_step1'))
-        + step(2, '', t('docs.host_portfwd_step2'))
-        + step(3, '', t('docs.host_portfwd_step3'))
-        + step(4, '', t('docs.host_portfwd_step4'))
-        + step(5, '', t('docs.host_portfwd_step5'))
-        + '</div><p style="margin-top:8px;font-size:12px;color:var(--text-muted);">' + t('docs.host_portfwd_note') + '</p></div>'
-        + '<div class="info-card" style="margin-top:12px;"><h5>' + t('docs.host_radmin_title') + '</h5><p style="margin-bottom:8px;font-size:12px;color:var(--text-muted);">' + t('docs.host_radmin_intro') + '</p><div class="steps compact">'
+        + '<div class="info-card"><h5>' + t('docs.host_radmin_title') + '</h5><p style="margin-bottom:8px;font-size:12px;color:var(--text-muted);">' + t('docs.host_radmin_intro') + '</p><div class="steps compact">'
         + step(1, '', t('docs.host_radmin_step1'))
         + step(2, '', t('docs.host_radmin_step2'))
         + step(3, '', t('docs.host_radmin_step3'))
@@ -77,8 +53,6 @@ function docHosting() {
         + '<div class="info-card" style="margin-top:12px;"><h5>' + t('docs.host_settings_title') + '</h5>'
         + '<table class="ref-table"><tr><th>' + t('docs.table_setting') + '</th><th>' + t('docs.table_description') + '</th></tr>'
         + '<tr><td><strong>Listed in Browser</strong></td><td>' + t('docs.host_setting_listed') + '</td></tr>'
-        + '<tr><td><strong>GCBDB</strong></td><td>' + t('docs.host_setting_gcbdb') + '</td></tr>'
-        + '<tr><td><strong>Block ID_ Usernames</strong></td><td>' + t('docs.host_setting_blockid') + '</td></tr>'
         + '<tr><td><strong>Max Players</strong></td><td>' + t('docs.host_setting_maxplayers') + '</td></tr>'
         + '<tr><td><strong>Server Password</strong></td><td>' + t('docs.host_setting_password') + '</td></tr>'
         + '<tr><td><strong>MOTD</strong></td><td>' + t('docs.host_setting_motd') + '</td></tr>'

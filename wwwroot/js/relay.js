@@ -3,7 +3,8 @@ function relayId(prefix, suffix) {
 }
 
 function normalizeConnectionMode(mode) {
-    return mode === 'Relay' ? 'Relay' : 'Direct';
+    // Relay is no longer offered by the Radmin-only connection flow.
+    return 'Direct';
 }
 
 function setRelayMode(prefix, mode) {
@@ -35,33 +36,19 @@ function syncRelayUi(prefix) {
         const serverIP = document.getElementById('serverIP');
         const serverIPHint = document.getElementById('serverIPHint');
         const serverAddressGroup = document.getElementById('joinServerAddressGroup');
-        if (mode === 'Relay') {
-            serverAddressGroup.style.display = 'none';
-            serverIP.placeholder = '';
-            serverIPHint.textContent = t('relay.status_auto_relay');
-        } else {
-            serverAddressGroup.style.display = '';
-            document.getElementById('joinServerAddressLabel').textContent = t('join.server_address_label');
-            serverIP.placeholder = t('relay.join_address_placeholder');
-            serverIPHint.textContent = t('relay.join_address_hint');
-        }
+        if (serverAddressGroup) serverAddressGroup.style.display = '';
+        if (document.getElementById('joinServerAddressLabel')) document.getElementById('joinServerAddressLabel').textContent = t('join.server_address_label');
+        if (serverIP) serverIP.placeholder = t('join.server_address_placeholder');
+        if (serverIPHint) serverIPHint.textContent = t('join.server_address_hint');
     }
 
     if (prefix === 'host') {
         const deviceIP = document.getElementById('deviceIP');
         const deviceIPLabel = document.getElementById('deviceIPLabel');
         const deviceIPHint = document.getElementById('deviceIPHint');
-        const relayHint = document.getElementById('hostRelayHint');
-        if (mode === 'Relay') {
-            deviceIPLabel.textContent = t('host.bind_address_label');
-            deviceIP.placeholder = t('relay.auto_detected_placeholder');
-            deviceIPHint.textContent = t('relay.bind_address_relay_hint');
-            if (relayHint) relayHint.textContent = t('host.relay_hostname_hint');
-        } else {
-            deviceIPLabel.textContent = t('host.bind_address_label');
-            deviceIP.placeholder = t('relay.auto_detected_placeholder');
-            deviceIPHint.textContent = t('relay.bind_address_direct_hint');
-        }
+        if (deviceIPLabel) deviceIPLabel.textContent = t('host.bind_address_label');
+        if (deviceIP) deviceIP.placeholder = t('host.bind_address_placeholder');
+        if (deviceIPHint) deviceIPHint.textContent = t('host.bind_address_hint');
 
         updateDetectedDeviceIpNote();
     }

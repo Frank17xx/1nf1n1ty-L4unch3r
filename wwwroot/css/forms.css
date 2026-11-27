@@ -558,3 +558,26 @@
 .relay-address-row .btn {
     white-space: nowrap;
 }
+
+/* Button hover/focus glow follows the selected color theme. */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-lg,
+button {
+    border-color: rgba(var(--accent-rgb), 0.4) !important;
+}
+.btn:hover,
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-lg:hover,
+button:hover {
+    box-shadow: var(--btn-primary-shadow-hover) !important;
+}
+.btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px;
+}

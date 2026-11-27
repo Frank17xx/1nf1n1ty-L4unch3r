@@ -109,6 +109,9 @@ window.external.receiveMessage(function (msg) {
         case 'detectedInstances':
             if (typeof onDetectedInstances === 'function') onDetectedInstances(data);
             break;
+        case 'detectedDeviceIP':
+            if (typeof onDetectedDeviceIpUpdate === 'function') onDetectedDeviceIpUpdate(data);
+            break;
         case 'modLoginResult':
             if (typeof onModLoginResult === 'function') onModLoginResult(data);
             break;

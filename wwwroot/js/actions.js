@@ -15,6 +15,30 @@ function setGameDir(path) {
 function selectGameDirectory() { send('selectGameDir', {}); }
 function autoFindDirectory() { send('autoFindDir', {}); }
 
+// Persist these host fields as soon as they change, not only on server start.
+(function () {
+    let saveTimer = null;
+    function queueHostFormSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () {
+            const value = function (id) {
+                const el = document.getElementById(id);
+                return el ? el.value : '';
+            };
+            send('saveFormFields', {
+                networkInfo: value('networkInfo'),
+                passwordInfo: value('passwordInfo'),
+                dedicatedPassword: value('dedicatedPassword'),
+                deviceIP: value('deviceIP')
+            });
+        }, 400);
+    }
+    ['networkInfo', 'passwordInfo', 'dedicatedPassword', 'deviceIP'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', queueHostFormSave);
+    });
+})();
+
 document.getElementById('useModsCheckbox').addEventListener('change', function () {
     document.getElementById('modPackSelect').disabled = !this.checked;
     document.getElementById('modPackPickerTrigger').disabled = !this.checked;
@@ -140,6 +164,35 @@ function startServer() {
     doStartServer();
 }
 
+function saveOwnServerToSavedList() {
+    const address = detectedDeviceIP || '';
+    if (!address || typeof serverList === 'undefined') return;
+    // Always use the localized "My Infinity Server" label, not the MOTD.
+    const name = t('server.own_server');
+    const motd = typeof getMotdRaw === 'function' ? getMotdRaw() : '';
+    const passwordField = document.getElementById('dedicatedPassword');
+    const password = passwordField ? passwordField.value : '';
+    let idx = -1;
+    for (let i = 0; i < serverList.length; i++) {
+        if (serverList[i].address === address) { idx = i; break; }
+    }
+    if (idx >= 0) {
+        // Keep a name the user edited via "Edit server"; refresh legacy entries.
+        if (serverList[idx].autoNamed !== false) {
+            serverList[idx].name = name;
+            serverList[idx].autoNamed = true;
+        }
+        serverList[idx].password = password;
+        serverList[idx].motd = motd;
+    } else {
+        serverList.push({ name: name, address: address, password: password, motd: motd, autoNamed: true });
+        idx = serverList.length - 1;
+    }
+    if (typeof renderServerList === 'function') renderServerList();
+    if (typeof selectServer === 'function') selectServer(idx);
+    saveServerListToBackend();
+}
+
 function doStartServer() {
     const argsField = document.getElementById('serverArgsPreview');
     const serverArgs = argsField ? argsField.value : '';
@@ -160,6 +213,8 @@ function doStartServer() {
         modPack: document.getElementById('modPackSelect').value,
         game: getGame(),
         serverName: getMotdRaw(),
+        networkInfo: (document.getElementById('networkInfo') || {}).value || '',
+        passwordInfo: (document.getElementById('passwordInfo') || {}).value || '',
         serverIcon: document.getElementById('serverIconData').value,
         listedInBrowser: document.getElementById('listedInBrowser').checked,
         modpackUrl: document.getElementById('modpackUrl').value,
@@ -168,6 +223,17 @@ function doStartServer() {
         loadScreenLevelDescription: lsOverrides.desc || '',
         loadScreenUIAssetPath: lsOverrides.asset || ''
     });
+    // Remember this server so the host can rejoin it with a single click.
+    saveOwnServerToSavedList();
+}
+
+function onDetectedDeviceIpUpdate(data) {
+    const ip = (data && data.ip) || '';
+    if (!ip) return;
+    detectedDeviceIP = ip;
+    const field = document.getElementById('deviceIP');
+    if (field) field.value = ip;
+    if (typeof updateDetectedDeviceIpNote === 'function') updateDetectedDeviceIpNote();
 }
 
 function loadUserData(data) {
@@ -195,6 +261,11 @@ function loadUserData(data) {
             if (typeof renderPickerOptions === 'function') renderPickerOptions('languageSelect');
         }
         send('getTranslations', { lang: data.language });
+    } else {
+        // The tray menu is native UI, so persist the first-run locale chosen
+        // from the browser/OS preference for its next display.
+        const savedLanguage = localStorage.getItem('cypress_lang');
+        if (savedLanguage) send('saveProfile', { language: savedLanguage });
     }
     if (data.serverIP !== undefined) document.getElementById('serverIP').value = data.serverIP;
     // Keep the connection path direct; this build uses Radmin VPN addresses.
@@ -248,6 +319,8 @@ function loadUserData(data) {
         setSelectValue('startPointPicker', data.startPoint);
     }
     if (data.serverName !== undefined) setMotdRaw(data.serverName);
+    if (data.networkInfo !== undefined) { const el = document.getElementById('networkInfo'); if (el) el.value = data.networkInfo; }
+    if (data.passwordInfo !== undefined) { const el = document.getElementById('passwordInfo'); if (el) el.value = data.passwordInfo; }
     if (data.modpackUrl !== undefined) document.getElementById('modpackUrl').value = data.modpackUrl;
     if (data.serverIcon) {
         document.getElementById('serverIconData').value = data.serverIcon;
@@ -258,6 +331,15 @@ function loadUserData(data) {
     if (data.serverList && typeof setServerList === 'function') {
         setServerList(data.serverList);
         if (typeof pingAllServers === 'function') pingAllServers();
+        // Auto-select this PC's own Radmin VPN server so Join is one click.
+        if (detectedDeviceIP && typeof serverList !== 'undefined') {
+            for (let i = 0; i < serverList.length; i++) {
+                if (String(serverList[i].address) === String(detectedDeviceIP)) {
+                    if (typeof selectServer === 'function') selectServer(i);
+                    break;
+                }
+            }
+        }
     }
 
     syncPickerCompatibility();
@@ -376,14 +458,15 @@ function localizeRuntimeLogMessage(message) {
         'EnginePeer::init -> using Client (Serverbound) socket manager': 'runtime.enginepeer_using_client',
         'Initialized Dedicated Server': 'runtime.initialized_dedicated_server',
         'SideChannel: Failed to fetch master pubkey, identity verification disabled': 'runtime.sidechannel_master_pubkey_unavailable',
-        'SideChannel: Failed to parse master pubkey response': 'runtime.sidechannel_master_pubkey_invalid'
+        'SideChannel: Failed to parse master pubkey response': 'runtime.sidechannel_master_pubkey_invalid',
+        'SideChannel: Fetched master public key': 'runtime.sidechannel_fetched_master_pubkey'
     };
     Object.keys(fixedMessages).forEach(function(source) {
         if (text.includes(source)) text = text.replaceAll(source, t(fixedMessages[source]));
     });
 
     const dynamicMessages = [
-        { pattern: /Initializing (GW1|GW2|BFN) \(Infinity (?:version|versi[oó]n) ([^\r\n]*?)\)(?=\u001b|$)/g, key: 'runtime.initializing_game_version', vars: ['game', 'version'] },
+        { pattern: /Initializing (GW1|GW2|BFN)(?:\s*\(Infinity (?:version|versi[oó]n) ([^\r\n]*?)\))?(?=\u001b|$)/g, key: 'runtime.initializing_game_version', vars: ['game', 'version'] },
         { pattern: /Applied (GW1|GW2|BFN) dedicated server settings/g, key: 'runtime.applied_dedicated_settings', vars: ['game'] },
         { pattern: /SideChannel: Server listening on port (\d+)/g, key: 'runtime.sidechannel_listening', vars: ['port'] },
         { pattern: /SideChannel: Client listen(?:er)? on port (\d+)/g, key: 'runtime.sidechannel_client_listening', vars: ['port'] },

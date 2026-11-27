@@ -119,7 +119,8 @@ public partial class MessageHandler
 
 	private void OnStartServer(JObject msg)
 	{
-		string deviceIP = ((string?)msg["deviceIP"]) ?? "";
+		// Only the Radmin VPN adapter address is ever used for hosting.
+		string deviceIP = RadminSetup.TryGetRadminIp() ?? "";
 		string hostConnectionMode = ((string?)msg["hostConnectionMode"]) ?? "Direct";
 		string hostRelayAddress = ((string?)msg["hostRelayAddress"]) ?? "";
 		string hostRelayKey = ((string?)msg["hostRelayKey"]) ?? "";
@@ -152,11 +153,9 @@ public partial class MessageHandler
 		if (!ConfigureProxyEnvironment(string.Equals(hostConnectionMode, "Relay", StringComparison.OrdinalIgnoreCase), hostRelayAddress, hostRelayKey, out _))
 			return;
 
-		if (string.IsNullOrWhiteSpace(deviceIP))
-			deviceIP = TryGetPreferredDeviceIp();
 		if (string.IsNullOrEmpty(deviceIP))
 		{
-			SendStatus("Could not determine a local IPv4 automatically. Enter a bind address manually.", "error");
+			SendStatus("i18n:status.bind_address_required|", "error");
 			return;
 		}
 		if (string.IsNullOrWhiteSpace(level))
@@ -263,7 +262,7 @@ public partial class MessageHandler
 			{
 				if (inst.IsServer)
 				{
-					string portFile = Path.Combine(Path.GetTempPath(), $"cypress_{inst.Pid}.port");
+					string portFile = Path.Combine(Path.GetTempPath(), $"infinity{inst.Pid}.port");
 					try
 					{
 						if (File.Exists(portFile))
@@ -576,8 +575,8 @@ public partial class MessageHandler
 				instance.SendCommand("Cypress.SetServerInfo " + infoJson.ToString(Newtonsoft.Json.Formatting.None));
 			}
 
-			string heartbeatAddr = ((string?)msg?["deviceIP"]) ?? "";
-			if (string.IsNullOrWhiteSpace(heartbeatAddr)) heartbeatAddr = TryGetPreferredDeviceIp();
+			// Only Radmin VPN addresses are published in the server browser.
+			string heartbeatAddr = RadminSetup.TryGetRadminIp() ?? "";
 			int launchedPid = instance.Pid;
 			_ = Task.Run(async () =>
 			{
@@ -592,6 +591,13 @@ public partial class MessageHandler
 					["gamePort"] = serverGamePort,
 				};
 				if (!string.IsNullOrEmpty(serverName)) heartbeatData["motd"] = serverName;
+				string networkInfo = ((string?)msg?["networkInfo"]) ?? "";
+				string passwordInfo = ((string?)msg?["passwordInfo"]) ?? "";
+				// The master only publishes these values when vpnType is present.
+				if (!string.IsNullOrWhiteSpace(networkInfo) || !string.IsNullOrWhiteSpace(passwordInfo))
+					heartbeatData["vpnType"] = "Radmin VPN";
+				if (!string.IsNullOrWhiteSpace(networkInfo)) heartbeatData["vpnNetwork"] = networkInfo;
+				if (!string.IsNullOrWhiteSpace(passwordInfo)) heartbeatData["vpnPassword"] = passwordInfo;
 				if (!string.IsNullOrEmpty(serverIcon)) heartbeatData["icon"] = serverIcon;
 				if (useMods) heartbeatData["modded"] = true;
 				if (!string.IsNullOrEmpty(modpackUrl)) heartbeatData["modpackUrl"] = modpackUrl;
@@ -610,7 +616,7 @@ public partial class MessageHandler
 				}
 
 bool listedInBrowser = (bool)(msg?["listedInBrowser"] ?? true);
-				if (listedInBrowser)
+				if (listedInBrowser && !string.IsNullOrWhiteSpace(heartbeatAddr))
 					StartHeartbeat(heartbeatData, launchedPid);
 			});
 		}

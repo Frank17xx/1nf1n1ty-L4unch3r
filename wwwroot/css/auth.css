@@ -39,7 +39,7 @@
     border: 1px solid var(--border-focus);
     border-radius: var(--radius);
     background: var(--btn-primary-bg);
-    color: var(--text-on-accent);
+    color: var(--btn-primary-color, #fff);
     font: inherit;
     font-weight: 650;
     cursor: pointer;

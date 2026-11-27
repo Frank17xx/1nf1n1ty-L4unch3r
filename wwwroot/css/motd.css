@@ -2,14 +2,15 @@
     font-size: 12px;
     line-height: 1.4;
     word-break: break-word;
-    max-height: 4.8em; 
-    overflow: hidden;
 }
 .motd-line {
     display: block;
 }
 .motd-line.motd-center { text-align: center; }
 .motd-line.motd-right { text-align: right; }
+.motd-align { display: block; }
+.motd-align.motd-center { text-align: center; }
+.motd-align.motd-right { text-align: right; }
 .motd-bold { font-weight: 700; }
 .motd-italic { font-style: italic; }
 .motd-underline { text-decoration: underline; }

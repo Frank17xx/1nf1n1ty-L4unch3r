@@ -52,12 +52,14 @@ function docHosting() {
         + '</div></div>'
         + '<div class="info-card" style="margin-top:12px;"><h5>' + t('docs.host_settings_title') + '</h5>'
         + '<table class="ref-table"><tr><th>' + t('docs.table_setting') + '</th><th>' + t('docs.table_description') + '</th></tr>'
-        + '<tr><td><strong>Listed in Browser</strong></td><td>' + t('docs.host_setting_listed') + '</td></tr>'
-        + '<tr><td><strong>Max Players</strong></td><td>' + t('docs.host_setting_maxplayers') + '</td></tr>'
-        + '<tr><td><strong>Server Password</strong></td><td>' + t('docs.host_setting_password') + '</td></tr>'
-        + '<tr><td><strong>MOTD</strong></td><td>' + t('docs.host_setting_motd') + '</td></tr>'
-        + '<tr><td><strong>Server Icon</strong></td><td>' + t('docs.host_setting_icon') + '</td></tr>'
-        + '<tr><td><strong>Anticheat</strong></td><td>' + t('docs.host_setting_anticheat') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_listed_label') + '</strong></td><td>' + t('docs.host_setting_listed') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_maxplayers_label') + '</strong></td><td>' + t('docs.host_setting_maxplayers') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_password_label') + '</strong></td><td>' + t('docs.host_setting_password') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_network_label') + '</strong></td><td>' + t('docs.host_setting_network') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_password_info_label') + '</strong></td><td>' + t('docs.host_setting_password_info') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_motd_label') + '</strong></td><td>' + t('docs.host_setting_motd') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_icon_label') + '</strong></td><td>' + t('docs.host_setting_icon') + '</td></tr>'
+        + '<tr><td><strong>' + t('docs.host_setting_anticheat_label') + '</strong></td><td>' + t('docs.host_setting_anticheat') + '</td></tr>'
         + '</table></div></div>';
 }
 

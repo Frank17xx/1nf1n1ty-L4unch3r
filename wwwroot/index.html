@@ -69,10 +69,6 @@
             <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebar()" title="Collapse sidebar" data-i18n-title="sidebar.collapse_title">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-            <div class="sidebar-header">
-                <img class="sidebar-logo" src="data:image/png;base64,{{LOGO_BASE64}}" alt="Infinity" width="64" height="64">
-                <h1 class="brand-wordmark app-title" data-i18n="app.brand_wordmark">Infinity launcher</h1>
-            </div>
             <div class="nav-links">
                 <button class="nav-btn profile-widget" data-tab="profile" onclick="switchTab('profile')">
                     <span class="profile-avatar" id="profileAvatar">?</span>
@@ -217,36 +213,21 @@
                         </div>
                     </div>
                 </div>
-                <div class="server-modal-backdrop" id="passwordModalBackdrop" style="display:none;" onclick="closePasswordModal()">
-                    <div class="server-modal" onclick="event.stopPropagation()">
-                        <h3 class="server-modal-title"><span data-i18n="browser.password_title">Password Required</span></h3>
-                        <div class="form-group">
-                            <label class="field-label" for="passwordModalInput"><span data-i18n="browser.password_label">Server Password</span></label>
-                            <input type="password" id="passwordModalInput" class="text-input" placeholder="Enter password" onkeydown="if(event.key==='Enter')submitPasswordModal()" data-i18n-placeholder="browser.password_placeholder">
-                        </div>
-                        <div class="server-modal-actions">
-                            <button class="btn btn-secondary" onclick="closePasswordModal()"><span data-i18n="common.cancel">Cancel</span></button>
-                            <button class="btn btn-primary" onclick="submitPasswordModal()"><span data-i18n="browser.join">Join</span></button>
-                        </div>
-                    </div>
-                </div>
                 <div class="form-grid">
 
                     <div class="form-group" id="joinServerAddressGroup">
-                        <label class="field-label" for="serverIP" id="joinServerAddressLabel" data-i18n="join.server_address_label">Server Address</label>
+                        <label class="field-label" for="serverIP" id="joinServerAddressLabel" data-i18n="join.server_address_label">Radmin VPN Address</label>
                         <input type="text" id="serverIP" class="text-input" placeholder="Select a server above, or enter an address" oninput="onServerIPChanged()" data-i18n-placeholder="join.server_address_placeholder">
-                        <span class="field-hint" id="serverIPHint" data-i18n="join.server_address_hint">Use the host's direct IP or VPN address</span>
+                        <span class="field-hint" id="serverIPHint" data-i18n="join.server_address_hint">Enter the host's Radmin VPN IP. Both of you must be on the same Radmin network.</span>
                     </div>
-                    <div class="form-group full-width">
-                        <input type="hidden" id="joinRelayMode" value="Direct">
-                        <input type="hidden" id="joinRelayPreset" value="custom">
-                        <input type="hidden" id="joinRelayKey">
-                        <input type="hidden" id="joinRelayAddress" value="">
-                        <span class="field-hint"><span data-i18n="join.connection_hint">Connect directly using the host's Radmin VPN IP. Both players must be on the same Radmin network.</span></span>
-                    </div>
+                    <input type="hidden" id="joinRelayMode" value="Direct">
+                    <input type="hidden" id="joinRelayPreset" value="custom">
+                    <input type="hidden" id="joinRelayKey">
+                    <input type="hidden" id="joinRelayAddress" value="">
                     <div class="form-group">
                         <label class="field-label" for="serverPassword"><span data-i18n="join.password_label">Server Password</span></label>
                         <input type="password" id="serverPassword" class="text-input" placeholder="Leave blank if none" data-i18n-placeholder="join.password_placeholder">
+                        <span class="field-hint" id="serverPasswordHint" data-i18n="join.password_hint">Game server password shared by the host (not the Radmin VPN network password). Leave blank for an open server.</span>
                     </div>
 
                 </div>
@@ -509,7 +490,7 @@
                     <h3 class="section-title"><span data-i18n="host.network_section">Network</span></h3>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="field-label" for="deviceIP" id="deviceIPLabel" data-i18n="host.bind_address_label">Bind Address</label>
+                            <label class="field-label" for="deviceIP" id="deviceIPLabel" data-i18n="host.bind_address_label">Radmin VPN Address</label>
                             <input type="text" id="deviceIP" class="text-input" placeholder="Your IPv4 address" data-i18n-placeholder="host.bind_address_placeholder">
                             <span class="field-hint" id="deviceIPHint" data-i18n="host.bind_address_hint">Auto-detected for you. Only change this if you want to bind to a different adapter, such as a VPN.</span>
                             <span class="field-note" id="deviceIPDetectedNote" style="display:none;"></span>
@@ -524,6 +505,7 @@
                         <div class="form-group">
                             <label class="field-label" for="dedicatedPassword"><span data-i18n="host.password_label">Server Password</span></label>
                             <input type="password" id="dedicatedPassword" class="text-input" placeholder="Leave blank for open server" data-i18n-placeholder="host.password_placeholder">
+                            <span class="field-hint" id="dedicatedPasswordHint" data-i18n="host.password_hint">Game server password, not the Radmin VPN network password. Leave blank for an open server; players will be asked for it when joining.</span>
                         </div>
                         <div class="form-group">
                             <label class="field-label" for="playerCount"><span data-i18n="host.max_players_label">Max Players</span></label>
@@ -587,6 +569,16 @@
                                 <div class="motd-char-count" id="motdCharCount">0 chars - 1/4 lines</div>
                             </div>
                             <span class="field-hint"><span data-i18n="host.motd_hint">Message of the day - supports [b]bold[/b], [i]italic[/i], [c=color]colors[/c], [g=#A,#B]gradients[/g], and animations.</span></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" for="networkInfo"><span data-i18n="host.network_info_label">Network:</span></label>
+                            <input type="text" id="networkInfo" class="text-input" placeholder="Your Radmin VPN network name" data-i18n-placeholder="host.network_info_placeholder">
+                            <span class="field-hint"><span data-i18n="host.network_info_hint">Shown on your server in the browser.</span></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" for="passwordInfo"><span data-i18n="host.password_info_label">Password:</span></label>
+                            <input type="text" id="passwordInfo" class="text-input" placeholder="Enter your Radmin VPN password name" data-i18n-placeholder="host.password_info_placeholder">
+                            <span class="field-hint"><span data-i18n="host.password_info_hint">Shown on your server in the browser.</span></span>
                         </div>
                         <div class="form-group full-width">
                             <label class="field-label"><span data-i18n="host.server_icon_label">Server Icon</span></label>
@@ -976,19 +968,33 @@
                             </div>
                             <div class="broadcast-row" id="broadcastRow">
                                 <input type="text" class="text-input" id="broadcastInput" placeholder="Broadcast message to all players..." maxlength="200" data-i18n-placeholder="instances.broadcast_placeholder">
-                                <select class="text-input broadcast-duration" id="broadcastDuration">
-                                    <option value="3">3s</option>
-                                    <option value="5" selected>5s</option>
-                                    <option value="8">8s</option>
-                                    <option value="10">10s</option>
-                                </select>
+                                <div class="smart-picker broadcast-duration-picker">
+                                    <select class="ui-hidden" id="broadcastDuration">
+                                        <option value="3">3s</option>
+                                        <option value="5" selected>5s</option>
+                                        <option value="8">8s</option>
+                                        <option value="10">10s</option>
+                                    </select>
+                                    <button type="button" class="smart-picker-trigger broadcast-duration-trigger" id="broadcastDurationTrigger" onclick="togglePicker('broadcastDuration')" aria-haspopup="listbox" aria-expanded="false">
+                                        <span id="broadcastDurationTriggerText">5s</span>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <div class="smart-picker-panel broadcast-duration-panel" id="broadcastDurationPanel"><div class="smart-picker-options" id="broadcastDurationOptions" role="listbox"></div></div>
+                                </div>
                                 <button class="icon-btn icon-btn-primary" onclick="sendBroadcast()" title="Send Broadcast">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                                 </button>
                             </div>
                             <div class="broadcast-row" id="sayToPlayerRow">
                                 <input type="text" class="text-input" id="srvSayToPlayerInput" placeholder="Message to specific player..." maxlength="200" data-i18n-placeholder="instances.say_to_player_placeholder">
-                                <select class="text-input broadcast-duration" id="srvSayToPlayerSelect"></select>
+                                <div class="smart-picker broadcast-player-picker">
+                                    <select class="ui-hidden" id="srvSayToPlayerSelect" data-placeholder-i18n="instances.no_players_short" data-empty-i18n="instances.no_players_short"></select>
+                                    <button type="button" class="smart-picker-trigger broadcast-duration-trigger" id="srvSayToPlayerSelectTrigger" onclick="togglePicker('srvSayToPlayerSelect')" aria-haspopup="listbox" aria-expanded="false">
+                                        <span id="srvSayToPlayerSelectTriggerText"></span>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <div class="smart-picker-panel broadcast-duration-panel" id="srvSayToPlayerSelectPanel"><div class="smart-picker-options" id="srvSayToPlayerSelectOptions" role="listbox"></div></div>
+                                </div>
                                 <button class="icon-btn icon-btn-primary" onclick="srvSayToPlayer()" title="Send to Player">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                 </button>
@@ -1134,7 +1140,7 @@
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
                                         <span data-i18n="srv.preban_title">Pre-ban Player</span>
                                     </div>
-                                    <div class="srv-ctrl-row">
+                                    <div class="srv-ctrl-row srv-preban-row">
                                         <div class="srv-ctrl-field">
                                             <label class="srv-ctrl-label"><span data-i18n="srv.preban_username_label">Username</span></label>
                                             <input type="text" class="text-input" id="srvPrebanName" placeholder="Exact username" maxlength="32" data-i18n-placeholder="srv.preban_username_placeholder">
@@ -1143,7 +1149,7 @@
                                             <label class="srv-ctrl-label"><span data-i18n="srv.preban_reason_label">Reason</span></label>
                                             <input type="text" class="text-input" id="srvPrebanReason" placeholder="Optional" maxlength="100" data-i18n-placeholder="srv.preban_reason_placeholder">
                                         </div>
-                                        <div class="srv-ctrl-field" style="flex:0;align-self:flex-end;">
+                                        <div class="srv-preban-action">
                                             <button class="icon-btn icon-btn-danger" onclick="srvPreBan()" title="Add Ban" style="width:32px;height:32px;">
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
                                             </button>
@@ -1154,8 +1160,8 @@
                                     <div class="srv-ctrl-section-title">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                                         <span data-i18n="srv.ban_list_title">Ban List</span>
-                                        <button class="icon-btn icon-btn-small" onclick="fetchLocalBans()" title="Refresh" style="margin-left:auto;">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                        <button class="icon-btn icon-btn-primary ban-list-refresh" onclick="fetchLocalBans()" title="Refresh" aria-label="Refresh">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                                         </button>
                                     </div>
                                     <div class="player-list" id="srvBanList" style="max-height:300px;">
@@ -1168,8 +1174,8 @@
                                     <div class="srv-ctrl-section-title">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                         <span data-i18n="srv.history_title">Player History</span>
-                                        <button class="icon-btn icon-btn-small" onclick="updateHistoryTab()" title="Refresh" style="margin-left:auto;">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                        <button class="icon-btn icon-btn-primary ban-list-refresh" onclick="updateHistoryTab()" title="Refresh" aria-label="Refresh">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                                         </button>
                                     </div>
                                     <div class="player-list" id="srvHistoryList" style="max-height:300px;">
@@ -1192,12 +1198,19 @@
                             </div>
                             <div class="broadcast-row" id="modBroadcastRow">
                                 <input type="text" class="text-input" id="modSayInput" placeholder="Broadcast message to all players..." maxlength="200" data-i18n-placeholder="instances.broadcast_placeholder">
-                                <select class="text-input broadcast-duration" id="modSayDuration">
-                                    <option value="3">3s</option>
-                                    <option value="5" selected>5s</option>
-                                    <option value="8">8s</option>
-                                    <option value="10">10s</option>
-                                </select>
+                                <div class="smart-picker broadcast-duration-picker">
+                                    <select class="ui-hidden" id="modSayDuration">
+                                        <option value="3">3s</option>
+                                        <option value="5" selected>5s</option>
+                                        <option value="8">8s</option>
+                                        <option value="10">10s</option>
+                                    </select>
+                                    <button type="button" class="smart-picker-trigger broadcast-duration-trigger" id="modSayDurationTrigger" onclick="togglePicker('modSayDuration')" aria-haspopup="listbox" aria-expanded="false">
+                                        <span id="modSayDurationTriggerText">5s</span>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <div class="smart-picker-panel broadcast-duration-panel" id="modSayDurationPanel"><div class="smart-picker-options" id="modSayDurationOptions" role="listbox"></div></div>
+                                </div>
                                 <button class="icon-btn icon-btn-primary" onclick="modSay()" title="Send Broadcast">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                                 </button>
@@ -1342,7 +1355,7 @@
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
                                             <span data-i18n="srv.preban_title">Pre-ban Player</span>
                                         </div>
-                                        <div class="srv-ctrl-row">
+                                        <div class="srv-ctrl-row srv-preban-row">
                                             <div class="srv-ctrl-field">
                                                 <label class="srv-ctrl-label"><span data-i18n="srv.preban_username_label">Username</span></label>
                                                 <input type="text" class="text-input" id="modPrebanName" placeholder="Exact username" maxlength="32" data-i18n-placeholder="srv.preban_username_placeholder">
@@ -1351,7 +1364,7 @@
                                                 <label class="srv-ctrl-label"><span data-i18n="srv.preban_reason_label">Reason</span></label>
                                                 <input type="text" class="text-input" id="modPrebanReason" placeholder="Optional" maxlength="100" data-i18n-placeholder="srv.preban_reason_placeholder">
                                             </div>
-                                            <div class="srv-ctrl-field" style="flex:0;align-self:flex-end;">
+                                            <div class="srv-preban-action">
                                                 <button class="icon-btn icon-btn-danger" onclick="modPreBan()" title="Add Ban" style="width:32px;height:32px;">
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
                                                 </button>
@@ -1362,8 +1375,8 @@
                                         <div class="srv-ctrl-section-title">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                                             <span data-i18n="srv.ban_list_title">Ban List</span>
-                                            <button class="icon-btn icon-btn-small" onclick="modFetchBans()" title="Refresh" style="margin-left:auto;">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                            <button class="icon-btn icon-btn-primary ban-list-refresh" onclick="modFetchBans()" title="Refresh" aria-label="Refresh">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                                             </button>
                                         </div>
                                         <div class="player-list" id="modBanList" style="max-height:300px;">
@@ -1376,8 +1389,8 @@
                                         <div class="srv-ctrl-section-title">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                             <span data-i18n="srv.history_title">Player History</span>
-                                            <button class="icon-btn icon-btn-small" onclick="updateModHistoryTab()" title="Refresh" style="margin-left:auto;">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                            <button class="icon-btn icon-btn-primary ban-list-refresh" onclick="updateModHistoryTab()" title="Refresh" aria-label="Refresh">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                                             </button>
                                         </div>
                                         <div class="player-list" id="modHistoryList" style="max-height:300px;">
@@ -1560,6 +1573,19 @@
             <div class="pam-actions">
                 <button class="btn btn-secondary btn-sm" onclick="closePlayerActionModal()"><span data-i18n="common.cancel">Cancel</span></button>
                 <button class="btn btn-sm" id="pamConfirm" onclick="confirmPlayerAction()" data-i18n="common.confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+    <div class="server-modal-backdrop" id="passwordModalBackdrop" style="display:none;" onclick="closePasswordModal()">
+        <div class="server-modal" onclick="event.stopPropagation()">
+            <h3 class="server-modal-title"><span data-i18n="browser.password_title">Password Required</span></h3>
+            <div class="form-group">
+                <label class="field-label" for="passwordModalInput"><span data-i18n="browser.password_label">Server Password</span></label>
+                <input type="password" id="passwordModalInput" class="text-input" placeholder="Enter password" onkeydown="if(event.key==='Enter')submitPasswordModal()" data-i18n-placeholder="browser.password_placeholder">
+            </div>
+            <div class="server-modal-actions">
+                <button class="btn btn-secondary" onclick="closePasswordModal()"><span data-i18n="common.cancel">Cancel</span></button>
+                <button class="btn btn-primary" onclick="submitPasswordModal()"><span data-i18n="browser.join">Join</span></button>
             </div>
         </div>
     </div>

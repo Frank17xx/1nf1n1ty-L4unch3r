@@ -347,7 +347,7 @@ public partial class MessageHandler
 
 	private static async Task<int> ReadDiscoveryPortAsync(int pid, int timeoutMs = 10000)
 	{
-		string filePath = Path.Combine(Path.GetTempPath(), $"cypress_{pid}.port");
+		string filePath = Path.Combine(Path.GetTempPath(), $"infinity{pid}.port");
 		int waited = 0;
 		const int pollMs = 250;
 
@@ -380,7 +380,7 @@ public partial class MessageHandler
 				string tempDir = Path.GetTempPath();
 				var discovered = new JArray();
 
-				foreach (string file in Directory.GetFiles(tempDir, "cypress_*.port"))
+				foreach (string file in Directory.GetFiles(tempDir, "infinity*.port"))
 				{
 					try
 					{

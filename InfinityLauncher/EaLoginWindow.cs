@@ -37,7 +37,7 @@ internal sealed class EaLoginWindow : Form
 		m_authUrl = authUrl;
 		m_redirectUri = redirectUri;
 		m_tcs = tcs;
-		m_logPath = Path.Combine(Path.GetTempPath(), "cypress_ea_auth.log");
+		m_logPath = Path.Combine(Path.GetTempPath(), "infinity_ea_auth.log");
 
 		Text = "EA Sign In";
 		StartPosition = FormStartPosition.CenterScreen;
@@ -144,7 +144,7 @@ internal sealed class EaLoginWindow : Form
 			Log("redirect uri: " + m_redirectUri);
 			string userDataDir = Path.Combine(
 				Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-				"Cypress",
+				"Infinity",
 				"WebView2",
 				"ea-auth");
 			Directory.CreateDirectory(userDataDir);

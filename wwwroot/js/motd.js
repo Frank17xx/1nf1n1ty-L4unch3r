@@ -26,89 +26,120 @@ function parseMotd(raw) {
 
 function parseMotdLine(line) {
     var align = 'left';
-    // check for alignment wrapper
     var m;
-    if ((m = line.match(/^\[center\](.*?)(?:\[\/center\])?$/s))) {
-        align = 'center'; line = m[1];
-    } else if ((m = line.match(/^\[right\](.*?)(?:\[\/right\])?$/s))) {
-        align = 'right'; line = m[1];
+    if ((m = line.match(/^\[center\]([\s\S]*)$/))) {
+        align = 'center'; line = m[1].replace(/\[\/center\]$/, '');
+    } else if ((m = line.match(/^\[right\]([\s\S]*)$/))) {
+        align = 'right'; line = m[1].replace(/\[\/right\]$/, '');
     }
     return { align: align, nodes: parseMotdNodes(line) };
 }
 
-function parseMotdNodes(str) {
-    var nodes = [];
+// Stack-based parser (same as Cypress 2.0.1): handles unclosed and overlapping
+// tags like `[c=gold]text` or `[c=red]a[c=white]b[/c]` without printing codes.
+var MOTD_TAGS = {
+    'b':      { type: 'bold' },
+    'i':      { type: 'italic' },
+    'u':      { type: 'underline' },
+    'pulse':  { type: 'anim', anim: 'pulse' },
+    'flash':  { type: 'anim', anim: 'flash' },
+    'wave':   { type: 'anim', anim: 'wave' },
+    'center': { type: 'align', align: 'center' },
+    'right':  { type: 'align', align: 'right' },
+};
+
+function tokenizeMotd(str) {
+    var tokens = [];
     var i = 0;
-    while (i < str.length) {
-        if (str[i] === '[') {
-            var tag = parseMotdTag(str, i);
-            if (tag) {
-                if (i > tag._start && nodes.length === 0) {
-                    // shouldn't happen since _start === i
-                }
-                nodes.push(tag.node);
-                i = tag.end;
-                continue;
-            }
-            // Unknown or incomplete tags are ordinary MOTD text. Advancing by
-            // one character here is important: otherwise `indexOf('[', i)`
-            // returns i forever and a public server name can freeze the UI.
-            nodes.push({ type: 'text', text: '[' });
-            i++;
-            continue;
-        }
-        // plain text
-        var next = str.indexOf('[', i);
-        if (next === -1) next = str.length;
-        var text = str.substring(i, next);
-        if (text) nodes.push({ type: 'text', text: text });
-        i = next;
+    var tagRe = /\[\/?[a-z]+(?:=[^\[\]]{0,80})?\]/g;
+    var match;
+    while ((match = tagRe.exec(str)) !== null) {
+        if (match.index > i) tokens.push({ type: 'text', text: str.substring(i, match.index) });
+        tokens.push(parseTagToken(match[0]));
+        i = tagRe.lastIndex;
     }
-    return nodes;
+    if (i < str.length) tokens.push({ type: 'text', text: str.substring(i) });
+    return tokens;
 }
 
-function parseMotdTag(str, pos) {
-    var rest = str.substring(pos);
-    var patterns = [
-        // bold
-        { re: /^\[b\]([\s\S]*?)\[\/b\]/, make: function (m) { return { type: 'bold', children: parseMotdNodes(m[1]) }; } },
-        // italic
-        { re: /^\[i\]([\s\S]*?)\[\/i\]/, make: function (m) { return { type: 'italic', children: parseMotdNodes(m[1]) }; } },
-        // underline
-        { re: /^\[u\]([\s\S]*?)\[\/u\]/, make: function (m) { return { type: 'underline', children: parseMotdNodes(m[1]) }; } },
-        // color (hex or named)
-        { re: /^\[c=(#[0-9A-Fa-f]{3,8}|[a-z_]+)\]([\s\S]*?)\[\/c\]/, make: function (m) {
-            var color = m[1].startsWith('#') ? m[1] : (MOTD_COLOR_PRESETS[m[1]] || '#FFFFFF');
-            return { type: 'color', color: color, children: parseMotdNodes(m[2]) };
-        }},
-        // gradient (2 or 3 stops)
-        { re: /^\[g=(#[0-9A-Fa-f]{3,8}),(#[0-9A-Fa-f]{3,8})(?:,(#[0-9A-Fa-f]{3,8}))?\]([\s\S]*?)\[\/g\]/, make: function (m) {
-            var stops = [m[1], m[2]];
-            if (m[3]) stops.push(m[3]);
-            var lastGroup = m[3] ? m[4] : m[4];
-            return { type: 'gradient', stops: stops, children: parseMotdNodes(lastGroup) };
-        }},
-        // pulse
-        { re: /^\[pulse\]([\s\S]*?)\[\/pulse\]/, make: function (m) { return { type: 'anim', anim: 'pulse', children: parseMotdNodes(m[1]) }; } },
-        // flash
-        { re: /^\[flash\]([\s\S]*?)\[\/flash\]/, make: function (m) { return { type: 'anim', anim: 'flash', children: parseMotdNodes(m[1]) }; } },
-        // wave
-        { re: /^\[wave\]([\s\S]*?)\[\/wave\]/, make: function (m) { return { type: 'anim', anim: 'wave', children: parseMotdNodes(m[1]) }; } },
-        // scroll (gradient scroll)
-        { re: /^\[scroll=(#[0-9A-Fa-f]{3,8}),(#[0-9A-Fa-f]{3,8})(?:,(#[0-9A-Fa-f]{3,8}))?\]([\s\S]*?)\[\/scroll\]/, make: function (m) {
-            var stops = [m[1], m[2]];
-            if (m[3]) stops.push(m[3]);
-            return { type: 'scroll', stops: stops, children: parseMotdNodes(m[3] ? m[4] : m[4]) };
-        }},
-    ];
+function parseTagToken(tag) {
+    var cm = tag.match(/^\[\/([a-z]+)\]$/);
+    if (cm) return { type: 'close', name: cm[1] };
+    var vm = tag.match(/^\[([a-z]+)=([^\[\]]*)\]$/);
+    if (vm) return { type: 'open', name: vm[1], value: vm[2] };
+    var sm = tag.match(/^\[([a-z]+)\]$/);
+    if (sm) return { type: 'open', name: sm[1], value: null };
+    return { type: 'text', text: tag };
+}
 
-    for (var p = 0; p < patterns.length; p++) {
-        var match = rest.match(patterns[p].re);
-        if (match) {
-            return { _start: pos, node: patterns[p].make(match), end: pos + match[0].length };
+function parseMotdNodes(str) {
+    var tokens = tokenizeMotd(str);
+    var root = [];
+    var stack = [{ children: root }];
+    for (var ti = 0; ti < tokens.length; ti++) {
+        var tok = tokens[ti];
+        var current = stack[stack.length - 1];
+        if (tok.type === 'text') {
+            current.children.push({ type: 'text', text: tok.text });
+        } else if (tok.type === 'open') {
+            var node = buildMotdOpenNode(tok);
+            if (node) {
+                node.children = [];
+                current.children.push(node);
+                stack.push(node);
+            } else {
+                current.children.push({ type: 'text', text: '[' + tok.name + (tok.value != null ? '=' + tok.value : '') + ']' });
+            }
+        } else if (tok.type === 'close') {
+            var found = -1;
+            for (var si = stack.length - 1; si >= 1; si--) {
+                if (stack[si]._tagName === tok.name) { found = si; break; }
+            }
+            if (found >= 1) {
+                while (stack.length > found) stack.pop();
+            } else {
+                current.children.push({ type: 'text', text: '[/' + tok.name + ']' });
+            }
+        }
+    }
+    return root;
+}
+
+function buildMotdOpenNode(tok) {
+    var simple = MOTD_TAGS[tok.name];
+    if (simple && tok.value == null) {
+        var node = { type: simple.type, _tagName: tok.name };
+        if (simple.anim) node.anim = simple.anim;
+        if (simple.align) node.align = simple.align;
+        return node;
+    }
+    if (tok.name === 'c' && tok.value) {
+        var color = tok.value.charAt(0) === '#' ? tok.value : (MOTD_COLOR_PRESETS[tok.value] || '#FFFFFF');
+        if (!/^#[0-9A-Fa-f]{3,8}$/.test(color)) color = '#FFFFFF';
+        return { type: 'color', color: color, _tagName: 'c' };
+    }
+    if (tok.name === 'g' && tok.value) {
+        var parts = tok.value.split(',');
+        if (parts.length >= 2 && parts.length <= 3) {
+            var stops = parts.map(function (s) { return s.trim(); });
+            if (stops.every(function (s) { return /^#[0-9A-Fa-f]{3,8}$/.test(s); }))
+                return { type: 'gradient', stops: stops, _tagName: 'g' };
+        }
+    }
+    if (tok.name === 'scroll' && tok.value) {
+        var sparts = tok.value.split(',');
+        if (sparts.length >= 2 && sparts.length <= 3) {
+            var sstops = sparts.map(function (s) { return s.trim(); });
+            if (sstops.every(function (s) { return /^#[0-9A-Fa-f]{3,8}$/.test(s); }))
+                return { type: 'scroll', stops: sstops, _tagName: 'scroll' };
         }
     }
     return null;
+}
+
+function stripMotdTags(raw) {
+    if (!raw) return '';
+    return raw.replace(/\[\/?(?:b|i|u|c(?:=[^[\]]*)?|g(?:=[^[\]]*)?|pulse|flash|wave|scroll(?:=[^[\]]*)?|center|right)\]/gi, '');
 }
 
 // renderer: token tree → safe HTML
@@ -159,6 +190,9 @@ function renderMotdNode(node) {
         case 'scroll':
             var sgrad = 'linear-gradient(90deg,' + node.stops.map(sanitizeCSSColor).join(',') + ',' + sanitizeCSSColor(node.stops[0]) + ')';
             return '<span class="motd-scroll" style="background-image:' + sgrad + '">' + inner + '</span>';
+        case 'align':
+            var acls = node.align === 'center' ? 'motd-center' : 'motd-right';
+            return '<span class="motd-align ' + acls + '">' + inner + '</span>';
         default:
             return inner;
     }

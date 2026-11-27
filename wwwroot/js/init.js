@@ -4,6 +4,9 @@ document.addEventListener('DOMContentLoaded', function () {
     updatePickerTrigger('browserFilterGame');
     renderPickerOptions('browserSort');
     renderPickerOptions('browserFilterModded');
+    renderPickerOptions('broadcastDuration');
+    renderPickerOptions('modSayDuration');
+    renderPickerOptions('srvSayToPlayerSelect');
     syncPickerCompatibility();
     populateModifierToggles();
     onInclusionChanged();
@@ -41,11 +44,26 @@ document.addEventListener('click', function (event) {
     }
 
     if (!event.target.closest('.smart-picker')) {
-        document.querySelectorAll('.smart-picker-panel.open').forEach(panel => panel.classList.remove('open'));
+        document.querySelectorAll('.smart-picker-panel.open').forEach(panel => {
+            const selectId = panel.id.replace(/Panel$/, '');
+            if (typeof closePicker === 'function') closePicker(selectId);
+            else panel.classList.remove('open');
+        });
     }
 });
 
 document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+        const panel = document.querySelector('.smart-picker-panel.open');
+        if (panel) {
+            const selectId = panel.id.replace(/Panel$/, '');
+            if (typeof closePicker === 'function') closePicker(selectId);
+            const trigger = document.getElementById(selectId + 'Trigger');
+            if (trigger) trigger.focus();
+            event.preventDefault();
+            return;
+        }
+    }
     const key = event.key.toLowerCase();
     if ((event.ctrlKey && ['u', 'r'].includes(key)) ||
         event.key === 'F5' ||

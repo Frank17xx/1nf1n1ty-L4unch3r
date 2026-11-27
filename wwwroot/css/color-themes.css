@@ -71,7 +71,7 @@ body[data-color-theme="vortex"] {
     --accent-warm: #8e202a; --accent-warm-rgb: 142, 32, 42; --border-focus: #bd4b54;
     --btn-primary-bg: linear-gradient(120deg, #a72a35 0%, #81202a 55%, #5a171e 100%);
     --btn-primary-hover: linear-gradient(120deg, #bc414b 0%, #982b35 55%, #702029 100%);
-    --btn-primary-color: #fff2f2; --accent-petal: #dd6870; --accent-center: #96232e;
+    --btn-primary-color: #fff; --accent-petal: #dd6870; --accent-center: #96232e;
 }
 
 body[data-color-theme="aurora"] {
@@ -86,7 +86,7 @@ body[data-color-theme="aurora"] {
     --accent-warm: #7c8cff; --accent-warm-rgb: 124, 140, 255; --border-focus: #8b79f7;
     --btn-primary-bg: linear-gradient(120deg, #36cfc4 0%, #7181f5 55%, #b46de8 100%);
     --btn-primary-hover: linear-gradient(120deg, #68e2d9 0%, #8b98ff 55%, #cb8bf2 100%);
-    --btn-primary-color: #111827; --accent-petal: #8ce8df; --accent-center: #9978f4;
+    --btn-primary-color: #fff; --accent-petal: #8ce8df; --accent-center: #9978f4;
 }
 body[data-color-theme="ocean"] {
     --bg-dark: #102641; --bg-sidebar: #15365a; --bg-card: #194368; --bg-card-rgb: 25, 67, 104;
@@ -100,7 +100,7 @@ body[data-color-theme="ocean"] {
     --accent-warm: #4f8ce9; --accent-warm-rgb: 79, 140, 233; --border-focus: #579de9;
     --btn-primary-bg: linear-gradient(120deg, #39c8ee 0%, #438fe9 55%, #5d6ee5 100%);
     --btn-primary-hover: linear-gradient(120deg, #71ddf8 0%, #68aaf4 55%, #8794f5 100%);
-    --btn-primary-color: #102033; --accent-petal: #80ddfa; --accent-center: #5d6ee5;
+    --btn-primary-color: #fff; --accent-petal: #80ddfa; --accent-center: #5d6ee5;
 }
 body[data-color-theme="sunset"] {
     --bg-dark: #371d2b; --bg-sidebar: #54263a; --bg-card: #632d43; --bg-card-rgb: 99, 45, 67;
@@ -114,7 +114,7 @@ body[data-color-theme="sunset"] {
     --accent-warm: #ec5b91; --accent-warm-rgb: 236, 91, 145; --border-focus: #f57986;
     --btn-primary-bg: linear-gradient(120deg, #ff9c61 0%, #f86682 55%, #ba69df 100%);
     --btn-primary-hover: linear-gradient(120deg, #ffbd82 0%, #ff8ba0 55%, #d08bf0 100%);
-    --btn-primary-color: #321924; --accent-petal: #ffb38c; --accent-center: #ec5b91;
+    --btn-primary-color: #fff; --accent-petal: #ffb38c; --accent-center: #ec5b91;
 }
 body[data-color-theme="berry"] {
     --bg-dark: #2a1b3e; --bg-sidebar: #422451; --bg-card: #4d2c60; --bg-card-rgb: 77, 44, 96;
@@ -128,7 +128,7 @@ body[data-color-theme="berry"] {
     --accent-warm: #9469f1; --accent-warm-rgb: 148, 105, 241; --border-focus: #bf72ed;
     --btn-primary-bg: linear-gradient(120deg, #d574ed 0%, #9869f2 55%, #ee6bb4 100%);
     --btn-primary-hover: linear-gradient(120deg, #e69bf5 0%, #b08cf8 55%, #f48cc7 100%);
-    --btn-primary-color: #24152f; --accent-petal: #e5a0f6; --accent-center: #9869f2;
+    --btn-primary-color: #fff; --accent-petal: #e5a0f6; --accent-center: #9869f2;
 }
 body[data-color-theme="emerald"] {
     --bg-dark: #15342e; --bg-sidebar: #1a493c; --bg-card: #205342; --bg-card-rgb: 32, 83, 66;
@@ -142,7 +142,7 @@ body[data-color-theme="emerald"] {
     --accent-warm: #43c9ad; --accent-warm-rgb: 67, 201, 173; --border-focus: #69d69c;
     --btn-primary-bg: linear-gradient(120deg, #54d889 0%, #31c5a7 55%, #94d957 100%);
     --btn-primary-hover: linear-gradient(120deg, #85eaa7 0%, #69ddc5 55%, #b5ed7e 100%);
-    --btn-primary-color: #113527; --accent-petal: #9de9ad; --accent-center: #43c9ad;
+    --btn-primary-color: #fff; --accent-petal: #9de9ad; --accent-center: #43c9ad;
 }
 body[data-color-theme="crimson"] {
     --bg-dark: #391e27; --bg-sidebar: #562733; --bg-card: #632d3c; --bg-card-rgb: 99, 45, 60;
@@ -156,7 +156,7 @@ body[data-color-theme="crimson"] {
     --accent-warm: #e94e76; --accent-warm-rgb: 233, 78, 118; --border-focus: #f47783;
     --btn-primary-bg: linear-gradient(120deg, #ff896d 0%, #ed4d73 55%, #b94770 100%);
     --btn-primary-hover: linear-gradient(120deg, #ffad99 0%, #f87b91 55%, #d16b90 100%);
-    --btn-primary-color: #351923; --accent-petal: #ffad9b; --accent-center: #e94e76;
+    --btn-primary-color: #fff; --accent-petal: #ffad9b; --accent-center: #e94e76;
 }
 body[data-color-theme="galaxy"] {
     --bg-dark: #211c3b; --bg-sidebar: #322751; --bg-card: #3c3065; --bg-card-rgb: 60, 48, 101;
@@ -170,7 +170,7 @@ body[data-color-theme="galaxy"] {
     --accent-warm: #6389f1; --accent-warm-rgb: 99, 137, 241; --border-focus: #9c82fa;
     --btn-primary-bg: linear-gradient(120deg, #527df1 0%, #9568ed 55%, #d06bdf 100%);
     --btn-primary-hover: linear-gradient(120deg, #82a0fb 0%, #b08bf5 55%, #df8bea 100%);
-    --btn-primary-color: #1e1935; --accent-petal: #bbaaff; --accent-center: #9568ed;
+    --btn-primary-color: #fff; --accent-petal: #bbaaff; --accent-center: #9568ed;
 }
 body[data-color-theme="candy"] {
     --bg-dark: #38213a; --bg-sidebar: #542b51; --bg-card: #63325f; --bg-card-rgb: 99, 50, 95;
@@ -184,7 +184,7 @@ body[data-color-theme="candy"] {
     --accent-warm: #65d3e1; --accent-warm-rgb: 101, 211, 225; --border-focus: #e27bd0;
     --btn-primary-bg: linear-gradient(120deg, #ff80bd 0%, #c76de2 55%, #60d3e2 100%);
     --btn-primary-hover: linear-gradient(120deg, #ffa8d2 0%, #df91ef 55%, #8ae4ed 100%);
-    --btn-primary-color: #321b37; --accent-petal: #ffb1dc; --accent-center: #65d3e1;
+    --btn-primary-color: #fff; --accent-petal: #ffb1dc; --accent-center: #65d3e1;
 }
 body[data-color-theme="arctic"] {
     --bg-dark: #16313c; --bg-sidebar: #1c4655; --bg-card: #235367; --bg-card-rgb: 35, 83, 103;
@@ -198,7 +198,7 @@ body[data-color-theme="arctic"] {
     --accent-warm: #7098f2; --accent-warm-rgb: 112, 152, 242; --border-focus: #76cce9;
     --btn-primary-bg: linear-gradient(120deg, #6fe3ed 0%, #52b9ec 55%, #7d91f2 100%);
     --btn-primary-hover: linear-gradient(120deg, #a1f2f7 0%, #82d5f5 55%, #a3b0fa 100%);
-    --btn-primary-color: #13303c; --accent-petal: #a6eff6; --accent-center: #7098f2;
+    --btn-primary-color: #fff; --accent-petal: #a6eff6; --accent-center: #7098f2;
 }
 body[data-color-theme="neon"] {
     --bg-dark: #243321; --bg-sidebar: #354627; --bg-card: #40552b; --bg-card-rgb: 64, 85, 43;
@@ -212,7 +212,7 @@ body[data-color-theme="neon"] {
     --accent-warm: #50d98b; --accent-warm-rgb: 80, 217, 139; --border-focus: #b9e94d;
     --btn-primary-bg: linear-gradient(120deg, #d3f23b 0%, #70e34b 55%, #23d0a2 100%);
     --btn-primary-hover: linear-gradient(120deg, #e6fb7c 0%, #9cf17c 55%, #70e4c4 100%);
-    --btn-primary-color: #203118; --accent-petal: #e6fb7c; --accent-center: #50d98b;
+    --btn-primary-color: #fff; --accent-petal: #e6fb7c; --accent-center: #50d98b;
 }
 body[data-color-theme="volcanic"] {
     --bg-dark: #39231e; --bg-sidebar: #593125; --bg-card: #693a2a; --bg-card-rgb: 105, 58, 42;
@@ -226,12 +226,20 @@ body[data-color-theme="volcanic"] {
     --accent-warm: #f05b4e; --accent-warm-rgb: 240, 91, 78; --border-focus: #f38a55;
     --btn-primary-bg: linear-gradient(120deg, #ffd05a 0%, #ff873b 55%, #ed4050 100%);
     --btn-primary-hover: linear-gradient(120deg, #ffe18a 0%, #ffad70 55%, #f6757c 100%);
-    --btn-primary-color: #392016; --accent-petal: #ffe18a; --accent-center: #ed4050;
+    --btn-primary-color: #fff; --accent-petal: #ffe18a; --accent-center: #ed4050;
 }
 
 /* Apply each selected palette to the launcher surfaces as well as its accents. */
 body[data-color-theme] {
     background: var(--app-theme-gradient);
+    /* Recompute accent-derived tokens here so they use this theme's palette,
+       instead of inheriting values already resolved against the root palette. */
+    --accent-glow: rgba(var(--accent-rgb), 0.15);
+    --btn-primary-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.2);
+    --btn-primary-shadow-hover: 0 4px 20px rgba(var(--accent-rgb), 0.3);
+    --warning-bg: color-mix(in srgb, var(--bg-card) 88%, var(--accent) 12%);
+    --danger: var(--accent);
+    --danger-bg: rgba(var(--accent-rgb), 0.12);
 }
 body[data-color-theme] .sidebar {
     background: var(--sidebar-theme-gradient) !important;
@@ -259,6 +267,41 @@ body[data-color-theme] .game-picker-option {
     background-color: var(--field-theme-color) !important;
     color: var(--text-primary) !important;
     border-color: var(--border) !important;
+}
+body[data-color-theme] .smart-picker-options .picker-option:hover,
+body[data-color-theme] .smart-picker-options .picker-option:focus-visible,
+body[data-color-theme] .smart-picker-options .picker-option.active {
+    background: rgba(var(--accent-rgb), .14) !important;
+    border-color: rgba(var(--accent-rgb), .48) !important;
+    color: var(--text-primary) !important;
+}
+body[data-color-theme] .btn-danger {
+    background: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-color) !important;
+    border-color: rgba(var(--accent-rgb), .45) !important;
+}
+body[data-color-theme] .btn-primary,
+body[data-color-theme] .btn-danger,
+body[data-color-theme] .auth-login-btn {
+    color: #fff !important;
+}
+body[data-color-theme] .btn-primary svg,
+body[data-color-theme] .btn-danger svg,
+body[data-color-theme] .auth-login-btn svg {
+    color: #fff !important;
+}
+body[data-color-theme] .btn-danger:hover {
+    background: var(--btn-primary-hover) !important;
+    color: var(--btn-primary-color) !important;
+}
+body[data-color-theme] .icon-btn-danger {
+    border-color: rgba(var(--accent-rgb), .38) !important;
+    color: var(--accent) !important;
+}
+body[data-color-theme] .icon-btn-danger:hover {
+    background: rgba(var(--accent-rgb), .14) !important;
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
 }
 body[data-color-theme] .modpack-picker-trigger,
 body[data-color-theme] .modpack-picker-menu {

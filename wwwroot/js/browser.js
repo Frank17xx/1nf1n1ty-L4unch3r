@@ -176,6 +176,13 @@ function filterBrowserList() {
     var filtered = browserServers.filter(function (s) {
         // This build supports direct/Radmin VPN sessions only.
         if (s.relayAddress || s.relayKey || s.relayCode || s.connectionMode === 'Relay' || s.isRelay) return false;
+        // Show only Radmin VPN servers and established public servers.
+        // Local/solo hosts have no icon, mods, modpack or password.
+        var plainMotd = (typeof stripMotdTags === 'function' ? stripMotdTags(s.motd || '') : (s.motd || '')).trim();
+        var isOwnRadminServer = !!(s.vpnType || s.vpnNetwork || (detectedDeviceIP && s.address && String(s.address) === String(detectedDeviceIP)));
+        var isPublicServer = !!(s.hasIcon || s.modded || s.modpackUrl || s.hasPassword);
+        var unnamed = !plainMotd || plainMotd === 'An Infinity Server' || plainMotd === 'A Infinity Server';
+        if (!isOwnRadminServer && (!isPublicServer || unnamed)) return false;
         if (gameFilter && s.game !== gameFilter) return false;
         if (typeFilter === 'modded' && !s.modded) return false;
         if (typeFilter === 'vanilla' && s.modded) return false;
@@ -294,7 +301,7 @@ function renderBrowserList(servers) {
         html += '<span class="game-pill game-pill-' + gameClass + '">' + (gameIcon ? '<img src="' + gameIcon + '" class="game-pill-icon" alt="" draggable="false">' : escapeHtml(game)) + '</span> ';
         html += '<span class="browser-entry-motd motd-rendered">' + (typeof renderMotd === 'function' ? renderMotd(motd) : escapeHtml(motd)) + '</span>';
         if (s.hasPassword) {
-            html += ' <svg class="browser-lock-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+            html += ' <span class="browser-lock-badge"><svg class="browser-lock-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> ' + t('browser.locked_badge') + '</span>';
         }
         html += '</div>';
         html += '<div class="browser-entry-meta">';
@@ -306,6 +313,9 @@ function renderBrowserList(servers) {
         var mapKey = getBrowserMapBgKey(game, displayServer.level);
         var modeKey = getBrowserModeBgKey(displayServer.mode);
         var tags = [];
+        // Only mark this PC's Radmin VPN servers, never public servers.
+        var isRadminServer = !!(s.vpnType || s.vpnNetwork || (detectedDeviceIP && String(s.address) === String(detectedDeviceIP)));
+        if (isRadminServer) tags.push('<span class="browser-tag-pill browser-tag-vpn">' + escapeHtml(t('browser.radmin_vpn_tag')) + '</span>');
         if (mapLabel) {
             var mapBg = mapKey && MAP_BG_CACHE[mapKey] ? 'data:image/jpeg;base64,' + MAP_BG_CACHE[mapKey] : '';
             tags.push('<span class="browser-tag-pill' + (mapBg ? ' has-bg' : '') + '"' + (mapBg ? ' style="background-image:url(' + mapBg + ')"' : '') + '>' + escapeHtml(mapLabel) + '</span>');
@@ -317,6 +327,8 @@ function renderBrowserList(servers) {
             if (modeKey && MODE_BG_CACHE[modeKey] === undefined) { MODE_BG_CACHE[modeKey] = null; send('getModeBg', { key: modeKey }); }
         }
         if (s.modded) tags.push('<span class="browser-tag-pill browser-tag-modded">' + escapeHtml(t('browser.modded_tag')) + '</span>');
+        if (s.vpnNetwork) tags.push('<span class="browser-tag-pill browser-tag-info"><span class="browser-tag-label">' + escapeHtml(t('browser.network_label')) + '</span> ' + escapeHtml(s.vpnNetwork) + '</span>');
+        if (s.vpnPassword) tags.push('<span class="browser-tag-pill browser-tag-info"><span class="browser-tag-label">' + escapeHtml(t('browser.password_info_label')) + '</span> ' + escapeHtml(s.vpnPassword) + '</span>');
         if (tags.length) html += ' &middot; ' + tags.join(' ');
         html += '</div>';
         if (s.modded && s.modpackUrl) {

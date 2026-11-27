@@ -5,7 +5,13 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Photino.NET;
+#if WINDOWS
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+#endif
 
 namespace InfinityLauncher;
 
@@ -64,7 +70,7 @@ internal static class Program
 	{
 		try
 		{
-			string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Cypress");
+			string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Infinity");
 			Directory.CreateDirectory(dir);
 			string path = Path.Combine(dir, "launcher-startup.log");
 			string line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} pid={Environment.ProcessId} {message}{Environment.NewLine}";
@@ -80,7 +86,7 @@ internal static class Program
 		{
 			string filePath = Path.Combine(
 				Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-				"Cypress",
+				"Infinity",
 				"launcherdata.json");
 			if (!File.Exists(filePath)) return "vortex";
 			using JsonDocument document = JsonDocument.Parse(File.ReadAllText(filePath));
@@ -92,6 +98,52 @@ internal static class Program
 		}
 		catch { }
 		return "vortex";
+	}
+
+	private static string LoadLanguagePreference()
+	{
+		try
+		{
+			string filePath = Path.Combine(
+				Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+				"Infinity",
+				"launcherdata.json");
+			if (File.Exists(filePath))
+			{
+				using JsonDocument document = JsonDocument.Parse(File.ReadAllText(filePath));
+				if (document.RootElement.TryGetProperty("Language", out JsonElement value)
+					&& value.ValueKind == JsonValueKind.String)
+				{
+					string? language = value.GetString();
+					if (language is "en-US" or "es-419" or "zh-CN" or "zh-HK") return language;
+				}
+			}
+		}
+		catch { }
+		return "en-US";
+	}
+
+	private static string GetTrayText(string key)
+	{
+		string language = LoadLanguagePreference();
+		try
+		{
+			string resource = ResourceBuilder.ReadEmbeddedResource(
+				Assembly.GetExecutingAssembly(),
+				$"wwwroot.translations.{language}.json");
+			using JsonDocument translations = JsonDocument.Parse(resource);
+			if (translations.RootElement.TryGetProperty(key, out JsonElement value)
+				&& value.ValueKind == JsonValueKind.String)
+				return value.GetString() ?? key;
+		}
+		catch { }
+
+		return key switch
+		{
+			"tray.show" => "Show Infinity Launcher",
+			"tray.exit" => "Exit",
+			_ => key
+		};
 	}
 
 	private static string GetInitialThemeBackground(string theme) => theme switch
@@ -186,10 +238,35 @@ internal static class Program
 		catch { }
 	}
 
+	private static void CleanupLegacyCypressTempFiles()
+	{
+		try
+		{
+			string temp = Path.GetTempPath();
+			foreach (string file in Directory.GetFiles(temp, "cypress_*.port"))
+				try { File.Delete(file); } catch { }
+			string log = Path.Combine(temp, "cypress_ea_auth.log");
+			if (File.Exists(log)) try { File.Delete(log); } catch { }
+		}
+		catch { }
+	}
+
 	[STAThread]
 	private static void Main(string[] args)
 	{
-		Velopack.VelopackApp.Build().Run();
+		MessageHandler? radminHandler = null;
+		Velopack.VelopackApp.Build()
+			.OnFirstRun(version =>
+			{
+				// The setup already opens the launcher. On that first launch make
+				// sure Radmin VPN is present, without blocking the UI.
+				Task.Run(async () =>
+				{
+					bool installed = await RadminSetup.EnsureInstalledAsync();
+					radminHandler?.NotifyRadminReady(installed);
+				});
+			})
+			.Run();
 		try
 		{
 #if WINDOWS
@@ -198,6 +275,7 @@ internal static class Program
 
 			string colorTheme = LoadColorThemePreference();
 			var handler = new MessageHandler();
+			radminHandler = handler;
 			string html = ResourceBuilder.BuildHtml(Assembly.GetExecutingAssembly())
 				.Replace("{{COLOR_THEME}}", colorTheme)
 				.Replace("{{INITIAL_BACKGROUND}}", GetInitialThemeBackground(colorTheme));
@@ -210,6 +288,7 @@ internal static class Program
 			string iconPath = Path.Combine(AppContext.BaseDirectory, "assets", "infinityicons", "ico", "Infinity.ico");
 			string webViewSessionsRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "InfinityLauncher", "WebView2Sessions");
 			CleanupStaleWebViewSessions(webViewSessionsRoot, Environment.ProcessId);
+			CleanupLegacyCypressTempFiles();
 			string webViewDataPath = Path.Combine(webViewSessionsRoot, "session-" + Environment.ProcessId);
 			Directory.CreateDirectory(webViewDataPath);
 			LogStartup($"webview profile prepared");
@@ -297,6 +376,24 @@ internal static class Program
 		System.Windows.Forms.MessageBox.Show(text, caption);
 	}
 
+// ===== Paleta (cámbiala aquí si quieres otro tono) =====
+	private static readonly Color s_menuBackground = Color.FromArgb(32, 32, 32);
+	private static readonly Color s_menuBorder     = Color.FromArgb(65, 65, 65);
+	private static readonly Color s_menuHover      = Color.FromArgb(58, 58, 58);
+	private static readonly Color s_menuSeparator  = Color.FromArgb(74, 74, 74);
+	private static readonly Color s_menuText       = Color.FromArgb(245, 245, 245);
+
+	// ===== API de Windows 11 para esquinas redondeadas nativas =====
+	[DllImport("dwmapi.dll")]
+	private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+	private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+	private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+	private const int DWMWA_BORDER_COLOR = 34;
+	private const int DWMWCP_ROUND = 2;
+
+	private static bool IsWindows11 => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
+
 	[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 	private static IDisposable SetupWindowsTray(MessageHandler handler, string iconPath)
 	{
@@ -306,21 +403,58 @@ internal static class Program
 		trayIcon.Text = "Infinity Launcher";
 		trayIcon.Visible = false;
 
-		var trayMenu = new System.Windows.Forms.ContextMenuStrip();
-		trayMenu.Items.Add("Show Infinity Launcher", null, (_, _) =>
+		var trayMenu = new ContextMenuStrip
+		{
+			RenderMode = ToolStripRenderMode.Professional,
+			Renderer = new TrayMenuRenderer(),
+			ShowImageMargin = false,
+			ShowCheckMargin = false,
+			BackColor = s_menuBackground,
+			ForeColor = s_menuText,
+			Padding = Padding.Empty,
+			Font = new Font("Segoe UI", 10f, FontStyle.Regular),
+			DropShadowEnabled = true
+		};
+		var showItem = new ToolStripMenuItem
+		{
+			Text = GetTrayText("tray.show"),
+			ForeColor = s_menuText,
+			Padding = new Padding(10, 4, 16, 4),
+			// El margen del propio ítem es lo que separa el resaltado de los bordes del menú.
+			Margin = new Padding(4, 4, 4, 0)
+		};
+		showItem.Click += (_, _) =>
 		{
 			trayIcon.Visible = false;
 			ShowWindow(handler.Window!.WindowHandle, SW_SHOW);
 			handler.Window.SetMinimized(false);
-		});
-		trayMenu.Items.Add("-");
-		trayMenu.Items.Add("Exit", null, (_, _) =>
+		};
+		var exitItem = new ToolStripMenuItem
+		{
+			Text = GetTrayText("tray.exit"),
+			ForeColor = s_menuText,
+			Padding = new Padding(10, 4, 16, 4),
+			Margin = new Padding(4, 0, 4, 4)
+		};
+		exitItem.Click += (_, _) =>
 		{
 			trayIcon.Visible = false;
 			trayIcon.Dispose();
 			handler.KillAllInstances();
 			Environment.Exit(0);
-		});
+		};
+		var separator = new ToolStripSeparator { Margin = new Padding(4, 0, 4, 0), Padding = Padding.Empty };
+		trayMenu.Items.Add(showItem);
+		trayMenu.Items.Add(separator);
+		trayMenu.Items.Add(exitItem);
+		trayMenu.Opening += (_, _) =>
+		{
+			showItem.Text = GetTrayText("tray.show");
+			exitItem.Text = GetTrayText("tray.exit");
+		};
+		// Esquinas redondeadas nativas (antialiased) en Windows 11.
+		// Ya NO usamos menu.Region, que era lo que dejaba las esquinas dentadas.
+		trayMenu.HandleCreated += (_, _) => ApplyWin11MenuStyle(trayMenu);
 		trayIcon.ContextMenuStrip = trayMenu;
 		trayIcon.DoubleClick += (_, _) =>
 		{
@@ -331,6 +465,108 @@ internal static class Program
 
 		handler.TrayIcon = trayIcon;
 		return new TrayCleanup(trayIcon);
+	}
+
+	private static void ApplyWin11MenuStyle(ContextMenuStrip menu)
+	{
+		if (!IsWindows11) return; // En Windows 10 se queda con esquinas cuadradas, igual que el sistema.
+
+		int corner = DWMWCP_ROUND;
+		DwmSetWindowAttribute(menu.Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
+
+		int dark = 1;
+		DwmSetWindowAttribute(menu.Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
+
+		// COLORREF = 0x00BBGGRR
+		int border = s_menuBorder.R | (s_menuBorder.G << 8) | (s_menuBorder.B << 16);
+		DwmSetWindowAttribute(menu.Handle, DWMWA_BORDER_COLOR, ref border, sizeof(int));
+	}
+
+	private static GraphicsPath CreateRoundedTrayPath(Rectangle bounds, int radius)
+	{
+		var path = new GraphicsPath();
+		int diameter = Math.Max(1, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
+		path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+		path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+		path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+		path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+		path.CloseFigure();
+		return path;
+	}
+
+	private sealed class TrayMenuRenderer : ToolStripProfessionalRenderer
+	{
+		internal TrayMenuRenderer() : base(new TrayMenuColorTable()) { }
+
+		protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+		{
+			// Relleno cuadrado completo: Windows 11 recorta las esquinas redondeadas.
+			using var brush = new SolidBrush(s_menuBackground);
+			e.Graphics.FillRectangle(brush, new Rectangle(Point.Empty, e.ToolStrip.Size));
+		}
+
+		protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+		{
+			// En Windows 11 el borde lo dibuja el sistema (DWMWA_BORDER_COLOR).
+			if (IsWindows11) return;
+			using var pen = new Pen(s_menuBorder);
+			e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
+		}
+
+		// El ancho real del ítem puede salirse del menú por la derecha, así que el ancho
+		// se calcula desde el menú, dejando el mismo margen a izquierda y derecha.
+		private static Rectangle GetSymmetricItemBounds(ToolStripItem item)
+		{
+			int width = (item.Owner?.Width ?? item.Width) - item.Bounds.X * 2 - 1;
+			return new Rectangle(0, 0, Math.Max(1, width), Math.Max(1, item.Height - 1));
+		}
+
+		protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+		{
+			if (!e.Item.Selected || !e.Item.Enabled) return;
+
+			// Resaltado redondeado y suave, como el menú de Windows 11.
+			Rectangle bounds = GetSymmetricItemBounds(e.Item);
+			if (bounds.Width < 1 || bounds.Height < 1) return;
+
+			SmoothingMode previous = e.Graphics.SmoothingMode;
+			e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			using GraphicsPath path = CreateRoundedTrayPath(bounds, 5);
+			using var brush = new SolidBrush(s_menuHover);
+			e.Graphics.FillPath(brush, path);
+			e.Graphics.SmoothingMode = previous;
+		}
+
+		protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+		{
+			// Misma posición horizontal de siempre (la calcula el layout); solo se centra en vertical
+			// usando toda la altura del ítem, que es la misma altura del resaltado.
+			var textBounds = new Rectangle(e.TextRectangle.X, 0, e.TextRectangle.Width, e.Item.Height);
+			TextFormatFlags flags = e.TextFormat;
+			flags &= ~(TextFormatFlags.Top | TextFormatFlags.Bottom);
+			flags |= TextFormatFlags.VerticalCenter;
+			TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, textBounds, s_menuText, flags);
+		}
+
+		protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
+		{
+			int y = e.Item.Height / 2;
+			using var pen = new Pen(s_menuSeparator);
+			e.Graphics.DrawLine(pen, 0, y, GetSymmetricItemBounds(e.Item).Width, y);
+		}
+	}
+
+	private sealed class TrayMenuColorTable : ProfessionalColorTable
+	{
+		public override Color ToolStripDropDownBackground => s_menuBackground;
+		public override Color ToolStripBorder => s_menuBorder;
+		public override Color MenuBorder => s_menuBorder;
+		public override Color MenuItemSelected => s_menuHover;
+		public override Color MenuItemSelectedGradientBegin => s_menuHover;
+		public override Color MenuItemSelectedGradientEnd => s_menuHover;
+		public override Color MenuItemBorder => s_menuHover;
+		public override Color SeparatorDark => s_menuSeparator;
+		public override Color SeparatorLight => s_menuSeparator;
 	}
 
 	[System.Runtime.Versioning.SupportedOSPlatform("windows")]

@@ -42,14 +42,6 @@ public partial class MessageHandler
 		Environment.SetEnvironmentVariable("CYPRESS_AUTH_TICKET", null);
 	}
 
-	private static bool IsPrivateIPv4(IPAddress address)
-	{
-		byte[] bytes = address.GetAddressBytes();
-		return bytes[0] == 10
-			|| (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
-			|| (bytes[0] == 192 && bytes[1] == 168);
-	}
-
 	private string? FetchAuthTicketSync()
 	{
 		if (string.IsNullOrWhiteSpace(m_authToken))
@@ -68,42 +60,6 @@ public partial class MessageHandler
 		catch
 		{
 			return null;
-		}
-	}
-
-	private static string TryGetPreferredDeviceIp()
-	{
-		try
-		{
-			List<IPAddress> privateCandidates = new();
-			List<IPAddress> fallbackCandidates = new();
-
-			foreach (NetworkInterface nic in NetworkInterface.GetAllNetworkInterfaces())
-			{
-				if (nic.OperationalStatus != OperationalStatus.Up)
-					continue;
-				if (nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
-					continue;
-
-				foreach (UnicastIPAddressInformation addr in nic.GetIPProperties().UnicastAddresses)
-				{
-					if (addr.Address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(addr.Address))
-						continue;
-
-					if (IsPrivateIPv4(addr.Address))
-						privateCandidates.Add(addr.Address);
-					else
-						fallbackCandidates.Add(addr.Address);
-				}
-			}
-
-			return privateCandidates.FirstOrDefault()?.ToString()
-				?? fallbackCandidates.FirstOrDefault()?.ToString()
-				?? string.Empty;
-		}
-		catch
-		{
-			return string.Empty;
 		}
 	}
 

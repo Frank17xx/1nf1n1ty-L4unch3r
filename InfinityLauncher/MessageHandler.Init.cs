@@ -10,7 +10,7 @@ namespace InfinityLauncher;
 
 public partial class MessageHandler
 {
-	private static readonly string s_tosMarkerFilename = "dontdeleteme.cypress";
+	private static readonly string s_tosMarkerFilename = "dontdeleteme.infinity";
 
 	private void OnCheckTos()
 	{

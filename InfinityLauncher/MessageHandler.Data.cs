@@ -33,6 +33,8 @@ public partial class MessageHandler
 			if (msg["additionalArgs"] != null) profile["AdditionalLaunchArgs"] = (string?)msg["additionalArgs"];
 			if (msg["additionalArgs"] != null) root["AdditionalLaunchArgs"] = (string?)msg["additionalArgs"];
 			if (msg["deviceIP"] != null) profile["DeviceIP"] = (string?)msg["deviceIP"];
+			if (msg["networkInfo"] != null) profile["NetworkInfo"] = (string?)msg["networkInfo"];
+			if (msg["passwordInfo"] != null) profile["PasswordInfo"] = (string?)msg["passwordInfo"];
 			if (msg["hostConnectionMode"] != null) profile["HostConnectionMode"] = (string?)msg["hostConnectionMode"];
 			if (msg["hostRelayPreset"] != null) profile["HostRelayPreset"] = (string?)msg["hostRelayPreset"];
 			if (msg["hostRelayAddress"] != null) profile["HostRelayAddress"] = (string?)msg["hostRelayAddress"];
@@ -150,7 +152,7 @@ public partial class MessageHandler
 		string filePath = Path.Combine(GetAppdataDir(), s_launcherSavedataFilename);
 		JObject response = new JObject { ["type"] = "loadUserData" };
 		response["game"] = m_selectedGame.ToString();
-		string detectedDeviceIp = TryGetPreferredDeviceIp();
+		string detectedDeviceIp = RadminSetup.TryGetRadminIp() ?? "";
 		if (!string.IsNullOrWhiteSpace(detectedDeviceIp))
 			response["detectedDeviceIP"] = detectedDeviceIp;
 
@@ -180,6 +182,8 @@ public partial class MessageHandler
 					if (profile["ServerPassword"] != null) response["serverPassword"] = (string?)profile["ServerPassword"];
 					if (response["additionalArgs"] == null && profile["AdditionalLaunchArgs"] != null) response["additionalArgs"] = (string?)profile["AdditionalLaunchArgs"];
 					if (profile["DeviceIP"] != null) response["deviceIP"] = (string?)profile["DeviceIP"];
+					if (profile["NetworkInfo"] != null) response["networkInfo"] = (string?)profile["NetworkInfo"];
+					if (profile["PasswordInfo"] != null) response["passwordInfo"] = (string?)profile["PasswordInfo"];
 					if (profile["HostConnectionMode"] != null) response["hostConnectionMode"] = (string?)profile["HostConnectionMode"];
 					if (profile["HostRelayPreset"] != null) response["hostRelayPreset"] = (string?)profile["HostRelayPreset"];
 					if (profile["HostRelayAddress"] != null) response["hostRelayAddress"] = (string?)profile["HostRelayAddress"];
@@ -206,8 +210,8 @@ public partial class MessageHandler
 			}
 		}
 
-		if (response["deviceIP"] == null && !string.IsNullOrWhiteSpace(detectedDeviceIp))
-			response["deviceIP"] = detectedDeviceIp;
+		// Only the Radmin VPN adapter is used. Local/LAN and saved addresses are ignored.
+		response["deviceIP"] = detectedDeviceIp;
 
 		if (response["gameDir"] == null)
 		{

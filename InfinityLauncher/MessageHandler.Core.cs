@@ -105,7 +105,22 @@ public partial class MessageHandler
 
 	private string GetAppdataDir()
 	{
-		string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Cypress");
+		string baseDir = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+		string dir = Path.Combine(baseDir, "Infinity");
+		string oldDir = Path.Combine(baseDir, "Cypress");
+		if (!Directory.Exists(dir) && Directory.Exists(oldDir))
+		{
+			try
+			{
+				Directory.CreateDirectory(dir);
+				foreach (string file in Directory.GetFiles(oldDir))
+					File.Copy(file, Path.Combine(dir, Path.GetFileName(file)), true);
+				string oldMarker = Path.Combine(oldDir, "dontdeleteme.cypress");
+				string newMarker = Path.Combine(dir, "dontdeleteme.infinity");
+				if (File.Exists(oldMarker) && !File.Exists(newMarker)) File.Copy(oldMarker, newMarker, true);
+			}
+			catch { }
+		}
 		Directory.CreateDirectory(dir);
 		return dir;
 	}
@@ -323,6 +338,10 @@ public partial class MessageHandler
 					break;
 				case "saveServerList":
 					OnSaveServerList(msg["servers"] as JArray);
+					break;
+
+				case "saveFormFields":
+					SaveCurrentFormData(msg);
 					break;
 				case "fetchBrowser":
 					OnFetchBrowser();

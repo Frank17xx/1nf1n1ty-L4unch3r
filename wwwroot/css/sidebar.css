@@ -158,7 +158,7 @@
 	text-transform: lowercase;
 }
 .nav-links {
-    padding: 14px 12px;
+    padding: 22px 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 4px;

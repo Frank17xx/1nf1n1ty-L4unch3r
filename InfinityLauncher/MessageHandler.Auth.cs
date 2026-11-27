@@ -275,7 +275,7 @@ public partial class MessageHandler
 
 	private static void LogAuthProgress(string message)
 	{
-		try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "cypress_ea_auth.log"), $"[{DateTime.Now:O}] {message}{Environment.NewLine}"); }
+		try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "infinity_ea_auth.log"), $"[{DateTime.Now:O}] {message}{Environment.NewLine}"); }
 		catch { }
 	}
 

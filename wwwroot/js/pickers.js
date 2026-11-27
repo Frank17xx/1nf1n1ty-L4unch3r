@@ -27,6 +27,9 @@ registerPicker('srvStartPoint',  { type: null, onChange: null });
 registerPicker('modStartPoint',  { type: null, onChange: null });
 registerPicker('playlistSelect', { type: null, onChange: null });
 registerPicker('languageSelect', { type: null, onChange: () => { if (typeof onLanguageChanged === 'function') onLanguageChanged(document.getElementById('languageSelect').value); } });
+registerPicker('broadcastDuration', { type: null });
+registerPicker('modSayDuration', { type: null });
+registerPicker('srvSayToPlayerSelect', { type: null });
 
 // game bg cache - populated lazily from pre-loaded bgData* img elements
 const GAME_BG_CACHE = {};
@@ -148,10 +151,13 @@ function updatePickerTrigger(selectId) {
     const triggerText = document.getElementById(selectId + 'TriggerText');
     if (!select || !triggerText) return;
 
-    const selectedOption = select.options[select.selectedIndex];
-    triggerText.textContent = getPickerDisplayText(selectId, selectedOption);
-
     const trigger = document.getElementById(selectId + 'Trigger');
+    const selectedOption = select.options[select.selectedIndex];
+    const placeholderKey = select.dataset.placeholderI18n;
+    triggerText.textContent = selectedOption
+        ? getPickerDisplayText(selectId, selectedOption)
+        : (placeholderKey && typeof t === 'function' ? t(placeholderKey) : 'Select option');
+    if (trigger) trigger.disabled = !select.options.length;
     if (!trigger || !selectedOption) return;
 
     const bgKey = getPickerBgKey(selectId, selectedOption.value);
@@ -186,6 +192,7 @@ function buildPickerOption(selectId, option) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'picker-option';
+    button.setAttribute('role', 'option');
     button.setAttribute('data-value', option.value);
     button.setAttribute('data-search-text', option.textContent.toLowerCase());
 
@@ -230,6 +237,12 @@ function renderPickerOptions(selectId) {
     if (!select || !container) return;
 
     container.innerHTML = '';
+    if (!select.options.length && select.dataset.emptyI18n) {
+        const empty = document.createElement('div');
+        empty.className = 'picker-empty-option';
+        empty.textContent = typeof t === 'function' ? t(select.dataset.emptyI18n) : 'No options available';
+        container.appendChild(empty);
+    }
     Array.from(select.children).forEach(child => {
         if (child.tagName === 'OPTGROUP') {
             const section = document.createElement('div');
@@ -259,7 +272,9 @@ function syncPickerSelection(selectId) {
     if (!select) return;
 
     document.querySelectorAll('#' + selectId + 'Options .picker-option').forEach(button => {
-        button.classList.toggle('active', button.getAttribute('data-value') === select.value);
+        const active = button.getAttribute('data-value') === select.value;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 }
 
@@ -283,9 +298,15 @@ function togglePicker(selectId) {
     if (!panel) return;
 
     const willOpen = !panel.classList.contains('open');
-    document.querySelectorAll('.smart-picker-panel.open').forEach(openPanel => openPanel.classList.remove('open'));
+    document.querySelectorAll('.smart-picker-panel.open').forEach(openPanel => {
+        openPanel.classList.remove('open');
+        const trigger = document.getElementById(openPanel.id.replace(/Panel$/, 'Trigger'));
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    });
     if (willOpen) {
         panel.classList.add('open');
+        const trigger = document.getElementById(selectId + 'Trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', 'true');
         const search = document.getElementById(selectId + 'Search');
         if (search) {
             search.value = '';
@@ -298,6 +319,8 @@ function togglePicker(selectId) {
 function closePicker(selectId) {
     const panel = document.getElementById(selectId + 'Panel');
     if (panel) panel.classList.remove('open');
+    const trigger = document.getElementById(selectId + 'Trigger');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
 }
 
 function filterPickerOptions(selectId) {

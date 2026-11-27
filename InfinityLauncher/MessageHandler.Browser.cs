@@ -145,4 +145,20 @@ public partial class MessageHandler
 		}
 		catch { }
 	}
+
+	/// <summary>Pushes the Radmin VPN address to the host form after install.</summary>
+	public void NotifyRadminReady(bool installed)
+	{
+		string? ip = RadminSetup.TryGetRadminIp();
+		// The virtual adapter can take a few seconds to come up after install.
+		for (int i = 0; i < 10 && string.IsNullOrWhiteSpace(ip); i++)
+		{
+			System.Threading.Thread.Sleep(1000);
+			ip = RadminSetup.TryGetRadminIp();
+		}
+
+		bool ok = installed && !string.IsNullOrWhiteSpace(ip);
+		Send(new JObject { ["type"] = "detectedDeviceIP", ["ip"] = ip ?? "" });
+		SendStatus(ok ? "i18n:status.radmin_ready|" : "i18n:status.radmin_failed|", ok ? "success" : "error");
+	}
 }

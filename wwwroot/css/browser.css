@@ -171,8 +171,22 @@
 }
 .browser-lock-icon {
     vertical-align: middle;
-    opacity: 0.6;
-    margin-left: 4px;
+    flex-shrink: 0;
+}
+.browser-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.12);
+    border: 1px solid rgba(var(--accent-rgb), 0.30);
+    border-radius: 4px;
+    padding: 1px 6px 1px 4px;
+    vertical-align: middle;
+    margin-left: 6px;
+    letter-spacing: 0.3px;
     flex-shrink: 0;
 }
 .browser-entry-meta {
@@ -347,9 +361,8 @@
 .browser-entry-info { grid-column: 2; grid-row: 1; gap: 5px; overflow: hidden; }
 .browser-entry-title { align-items: center; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
 .browser-entry-title .game-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 2px 5px; }
-.browser-entry-title .motd-rendered { display: block; flex: 1 1 auto; max-height: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: normal; }
-.browser-entry-title .motd-line { display: inline; white-space: nowrap; }
-.browser-entry-title .motd-line:not(:last-child)::after { content: " "; }
+.browser-entry-title .motd-rendered { display: block; flex: 1; min-width: 0; word-break: break-word; overflow-wrap: break-word; max-height: none; overflow: visible; }
+.browser-entry-title .motd-line { display: block; }
 .game-pill-icon { display: block; width: 28px; height: 18px; object-fit: contain; }
 .browser-entry-meta { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .browser-entry-meta > * { flex: 0 0 auto; }
@@ -395,3 +408,40 @@
     padding: 1px 6px;
     flex-shrink: 0;
 }
+
+/* Server cards matched to Cypress 2.1.3 (keeps Infinity colors/theme) */
+.browser-entry {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    min-height: 96px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.browser-entry-bg { border-radius: inherit; opacity: 0.06; }
+.browser-entry:hover .browser-entry-bg { opacity: 0.12; }
+.browser-entry-icon { width: 54px; height: 54px; flex: 0 0 54px; }
+.browser-entry-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.browser-entry-title { display: flex; align-items: flex-start; gap: 6px; min-width: 0; overflow: visible; font-size: 13px; font-weight: 600; }
+.browser-entry-motd,
+.browser-entry-motd.motd-rendered {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-height: none;
+    overflow: visible;
+}
+.browser-entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: 11px; min-width: 0; white-space: normal; }
+.browser-tag-pill { display: inline-block; max-width: none; padding: 1px 8px; font-size: 11px; }
+.browser-tag-vpn { color: var(--accent); background: rgba(var(--accent-rgb), .14); border: 1px solid rgba(var(--accent-rgb), .3); font-weight: 700; }
+.browser-tag-info { color: var(--text-primary); }
+.browser-tag-label { color: #4ade80; font-weight: 700; }
+.browser-entry-title .game-pill { font-size: 10px; padding: 1px 6px; flex-shrink: 0; }
+.game-pill-icon { height: 14px; width: auto; vertical-align: middle; object-fit: contain; }
+.browser-entry-players { flex: 0 0 48px; min-width: 48px; }
+.browser-entry-ping { flex: 0 0 48px; min-width: 48px; }
+.browser-lock-badge { margin-top: 18px; flex-shrink: 0; }

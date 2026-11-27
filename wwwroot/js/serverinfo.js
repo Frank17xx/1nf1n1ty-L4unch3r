@@ -94,11 +94,15 @@ function saveServerEntry() {
     if (!address) return;
     if (!name) name = address;
     var idx = parseInt(document.getElementById('serverModalEditIndex').value);
+    const passwordField = document.getElementById('serverPassword');
+    const password = passwordField ? passwordField.value : '';
     if (idx >= 0 && idx < serverList.length) {
         serverList[idx].name = name;
         serverList[idx].address = address;
+        serverList[idx].password = password;
+        serverList[idx].autoNamed = false;
     } else {
-        serverList.push({ name: name, address: address });
+        serverList.push({ name: name, address: address, password: password, autoNamed: false });
         idx = serverList.length - 1;
     }
     closeServerModal();
@@ -137,6 +141,8 @@ function selectServer(idx) {
     var entry = serverList[idx];
     if (entry) {
         document.getElementById('serverIP').value = entry.address;
+        var passwordField = document.getElementById('serverPassword');
+        if (passwordField && entry.password !== undefined) passwordField.value = entry.password;
     }
     // update selection visuals
     document.querySelectorAll('.server-entry').forEach(function (el, i) {
@@ -164,14 +170,14 @@ function renderServerList() {
         if (status && status.ok && status.icon && isValidBase64(status.icon)) {
             html += '<img src="data:image/jpeg;base64,' + status.icon + '" alt="" draggable="false">';
         } else if (status && status.ok) {
-            html += '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.6"><rect x="2" y="2" width="20" height="20" rx="3" ry="3"/><path d="M8 12h8M12 8v8"/></svg>';
+            html += '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.9"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><circle cx="7" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r="1" fill="currentColor" stroke="none"/></svg>';
         } else {
-            html += '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><rect x="2" y="2" width="20" height="20" rx="3" ry="3"/><path d="M12 8v4m0 4h.01"/></svg>';
+            html += '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.45"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><circle cx="7" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r="1" fill="currentColor" stroke="none"/></svg>';
         }
         html += '</div>';
         html += '<div class="server-entry-info">';
         html += '<span class="server-entry-name">' + escapeHtml(s.name) + '</span>';
-        var motd = status && status.ok ? (status.motd || 'An Infinity Server') : '';
+        var motd = s.motd || (status && status.ok ? (status.motd || '') : '');
         if (motd) {
             html += '<span class="server-entry-motd motd-rendered">' + renderMotd(motd) + '</span>';
         }

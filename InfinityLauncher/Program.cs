@@ -299,9 +299,8 @@ internal static class Program
 #endif
 
 			var window = new PhotinoWindow()
-				// The trailing space avoids a Photino/Windows taskbar identity collision with
-				// the earlier published build that cached a generic icon. It is not visible.
-				.SetTitle("Infinity Launcher ")
+				// The version suffix keeps the Windows taskbar identity distinct from earlier builds.
+				.SetTitle("Infinity Launcher - v1.0.0")
 				.SetSize(1280, 800)
 				.SetMinSize(900, 600)
 				.Center()

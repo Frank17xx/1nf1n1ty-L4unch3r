@@ -2,7 +2,7 @@
 
 A desktop launcher for *Plants vs. Zombies: Garden Warfare 1*, *Garden Warfare 2*, and *Battle for Neighborville*.
 
-This version uses Radmin VPN for hosting and joining games. The server browser displays public community servers and Radmin VPN-based servers; local/LAN-only sessions are hidden.
+This version uses Radmin VPN for hosting and joining games. The server browser displays public community servers as well as servers based on Radmin VPN.
 
 ## Launcher Features
 

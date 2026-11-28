@@ -29,7 +29,6 @@ This version uses Radmin VPN for hosting and joining games. The server browser d
 
 - Windows 10 or later
 - .NET 8 (included in self-contained builds)
-- A legally owned copy of the game
 - Radmin VPN (installed by the launcher if missing)
 
 ## Building

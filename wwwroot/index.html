@@ -366,6 +366,23 @@
             <input type="text" id="additionalArgs" class="text-input" placeholder="Optional extra arguments" data-i18n-placeholder="profile.launch_args_placeholder" oninput="onProfileFieldChanged()">
         </div>
     </section>
+    <section class="profile-section">
+        <div class="profile-section-title" data-i18n="profile.updates_section">Launcher Updates</div>
+        <div class="update-preference-card">
+            <label class="update-preference-row">
+                <input type="checkbox" id="autoUpdatesEnabled" class="toggle-input" checked onchange="onAutoUpdatesChanged()">
+                <span class="toggle-slider" aria-hidden="true"></span>
+                <span class="update-preference-copy">
+                    <span class="theme-toggle-label" data-i18n="profile.updates_auto_label">Download updates automatically</span>
+                    <span class="theme-toggle-desc" data-i18n="profile.updates_auto_desc">Check when the launcher starts and download updates in the background.</span>
+                </span>
+            </label>
+            <div class="update-preference-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="checkForUpdatesBtn" onclick="checkForUpdatesNow()" data-i18n="profile.updates_check_btn">Check for updates</button>
+                <span id="updateStatus" class="update-status" aria-live="polite" data-i18n="profile.updates_status_idle">Updates are checked when the launcher starts.</span>
+            </div>
+        </div>
+    </section>
 </div>
 <div class="tab-content" id="tab-browser">
                 <div class="tab-header-row">

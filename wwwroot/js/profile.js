@@ -184,6 +184,39 @@ function applyPersistedColorTheme(theme) {
     applyColorTheme(theme || 'vortex');
 }
 
+function initializeUpdateSettings(data) {
+    const checkbox = document.getElementById('autoUpdatesEnabled');
+    if (!checkbox) return;
+    checkbox.checked = data?.autoUpdatesEnabled !== false;
+    applyUpdateStatus({ state: checkbox.checked ? 'idle' : 'disabled' });
+    if (checkbox.checked && !window._autoUpdateStartupCheckSent) {
+        window._autoUpdateStartupCheckSent = true;
+        send('checkForUpdates', { automatic: true });
+    }
+}
+
+function onAutoUpdatesChanged() {
+    const enabled = !!document.getElementById('autoUpdatesEnabled')?.checked;
+    send('saveUpdatePreference', { enabled: enabled });
+    if (enabled) send('checkForUpdates', { automatic: true });
+    else applyUpdateStatus({ state: 'disabled' });
+}
+
+function checkForUpdatesNow() {
+    send('checkForUpdates', { automatic: false });
+}
+
+function applyUpdateStatus(data) {
+    const status = document.getElementById('updateStatus');
+    const button = document.getElementById('checkForUpdatesBtn');
+    if (!status) return;
+    const state = data?.state || 'idle';
+    const variables = { version: data?.version || '', progress: Number(data?.progress) || 0 };
+    status.textContent = t('profile.updates_status_' + state, variables);
+    status.dataset.state = state;
+    if (button) button.disabled = state === 'checking' || state === 'downloading';
+}
+
 // This file is concatenated inside the app's ready callback; expose handlers
 // used by inline HTML events and backend data loading on the window object.
 Object.assign(window, {
@@ -201,7 +234,11 @@ Object.assign(window, {
     onProfileAvatarSelected,
     updateProfileWidget,
     selectColorTheme,
-    applyPersistedColorTheme
+    applyPersistedColorTheme,
+    initializeUpdateSettings,
+    onAutoUpdatesChanged,
+    checkForUpdatesNow,
+    applyUpdateStatus
 });
 
 applyPersistedColorTheme(document.body.dataset.colorTheme || 'vortex');

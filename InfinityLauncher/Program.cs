@@ -284,9 +284,10 @@ internal static class Program
 			trayCleanup = SetupWindowsTray(handler, iconPath);
 #endif
 
+			string appVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
 			var window = new PhotinoWindow()
 				// The version suffix keeps the Windows taskbar identity distinct from earlier builds.
-				.SetTitle("Infinity Launcher - v1.0.0")
+				.SetTitle($"Infinity Launcher - v{appVersion}")
 				.SetSize(1280, 800)
 				.SetMinSize(900, 600)
 				.Center()

@@ -1,0 +1,57 @@
+name: Publish launcher update
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Validate tag and build installer
+        shell: pwsh
+        run: |
+          $tagVersion = $env:GITHUB_REF_NAME -replace '^v', ''
+          if ($tagVersion -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Expected a stable version tag such as v1.0.1; received $env:GITHUB_REF_NAME"
+          }
+
+          $assemblyInfo = Get-Content -Raw Properties/AssemblyInfo.cs
+          $match = [regex]::Match($assemblyInfo, 'AssemblyVersion\("([0-9.]+)"\)')
+          if (-not $match.Success) { throw 'Could not read AssemblyVersion from Properties/AssemblyInfo.cs' }
+          $sourceVersion = ([Version]$match.Groups[1].Value).ToString(3)
+          if ($sourceVersion -ne $tagVersion) {
+            throw "Tag version $tagVersion must match AssemblyVersion $sourceVersion"
+          }
+
+          ./build-velopack-installer.ps1 -Configuration Release
+
+      - name: Publish Velopack release to GitHub
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $vpk = './tools/velopack-cli/vpk.exe'
+          & $vpk upload github `
+            --repoUrl "https://github.com/${{ github.repository }}" `
+            --outputDir './build-infinity-serverlist-fix/Velopack' `
+            --token $env:GITHUB_TOKEN `
+            --publish `
+            --tag $env:GITHUB_REF_NAME `
+            --releaseName "Infinity Launcher $env:GITHUB_REF_NAME" `
+            --targetCommitish $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw "Velopack release upload failed with exit code $LASTEXITCODE" }

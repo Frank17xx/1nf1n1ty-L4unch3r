@@ -13,6 +13,7 @@ This version uses Radmin VPN for hosting and joining games. The server browser d
 - **Documentation**: Quick start, joining/hosting guides, server commands and map/mode references.
 - **Instances**: Process list, console, players and server/moderation panel.
 - **Profile**: Display name, avatar, language and color theme.
+- **Automatic Updates**: Checks the public GitHub Releases feed and downloads updates in the background when enabled.
 - **Radmin VPN**: Installed automatically on first launch if missing.
 - **Saved Servers**: Every server you create is saved for one-click rejoin.
 - **Languages**: English, Spanish, Simplified Chinese and Traditional Chinese.
@@ -41,6 +42,8 @@ This version uses Radmin VPN for hosting and joining games. The server browser d
 ```
 
 The script publishes the launcher, copies the prepared server DLLs and generates the installer in `build-infinity-serverlist-fix\Velopack`.
+
+To publish an update, set the version in `Properties/AssemblyInfo.cs` and push a matching stable version tag (for example, `v1.0.2`). The GitHub Actions workflow builds and publishes the Velopack release assets. Installed launchers check that release feed when automatic updates are enabled.
 
 `build.ps1` builds the launcher and can also build the server DLLs when their C++ sources and Visual Studio 2022+ (Desktop development with C++) are available.
 
@@ -73,6 +76,7 @@ InfinityLauncher/            C# launcher backend (Photino.NET, .NET 8)
 wwwroot/                     Frontend (HTML/CSS/JS)
 tools/                       rcedit and Velopack CLI
 Properties/                  Assembly info
+.github/workflows/           Versioned release publishing
 ```
 
 ## Terms of Service

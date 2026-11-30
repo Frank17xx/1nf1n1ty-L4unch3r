@@ -92,6 +92,9 @@ Write-Host "Packaging Infinity Launcher $version..." -ForegroundColor Cyan
     --outputDir $releaseDir
 if ($LASTEXITCODE -ne 0) { throw "Velopack packaging failed with exit code $LASTEXITCODE" }
 
+# Keep the runnable copy in the distribution folder in sync with the staged build.
+Copy-Item -Path (Join-Path $stageDir '*') -Destination $distributionDir -Recurse -Force
+
 $setup = Join-Path $releaseDir 'InfinityLauncher-win-Setup.exe'
 if (-not (Test-Path -LiteralPath $setup)) { throw "Velopack did not create the setup: $setup" }
 $easySetup = Join-Path $distributionDir 'Infinity-Launcher-Setup.exe'

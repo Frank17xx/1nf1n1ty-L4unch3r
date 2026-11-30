@@ -55,3 +55,28 @@ jobs:
             --releaseName "Infinity Launcher $env:GITHUB_REF_NAME" `
             --targetCommitish $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw "Velopack release upload failed with exit code $LASTEXITCODE" }
+
+      - name: Rename public download assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $releaseDir = './build-infinity-serverlist-fix/Velopack'
+          $setup = Join-Path $releaseDir 'InfinityLauncher-win-Setup.exe'
+          $portable = Join-Path $releaseDir 'InfinityLauncher-win-Portable.zip'
+          $setupNamed = Join-Path $releaseDir 'Infinity-Launcher-win-Setup.exe'
+          $portableNamed = Join-Path $releaseDir 'Infinity-Launcher-win-Portable.zip'
+
+          foreach ($path in @($setup, $portable)) {
+            if (-not (Test-Path -LiteralPath $path)) { throw "Missing Velopack download asset: $path" }
+          }
+
+          Copy-Item -LiteralPath $setup -Destination $setupNamed -Force
+          Copy-Item -LiteralPath $portable -Destination $portableNamed -Force
+          gh release upload $env:GITHUB_REF_NAME $setupNamed $portableNamed --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Could not upload the renamed download assets (exit code $LASTEXITCODE)" }
+
+          gh release delete-asset $env:GITHUB_REF_NAME 'InfinityLauncher-win-Setup.exe' --repo $env:GITHUB_REPOSITORY --yes
+          if ($LASTEXITCODE -ne 0) { throw "Could not remove the old setup asset (exit code $LASTEXITCODE)" }
+          gh release delete-asset $env:GITHUB_REF_NAME 'InfinityLauncher-win-Portable.zip' --repo $env:GITHUB_REPOSITORY --yes
+          if ($LASTEXITCODE -ne 0) { throw "Could not remove the old portable asset (exit code $LASTEXITCODE)" }

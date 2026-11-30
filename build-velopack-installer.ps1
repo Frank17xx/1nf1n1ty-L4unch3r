@@ -96,9 +96,17 @@ $setup = Join-Path $releaseDir 'InfinityLauncher-win-Setup.exe'
 if (-not (Test-Path -LiteralPath $setup)) { throw "Velopack did not create the setup: $setup" }
 $easySetup = Join-Path $distributionDir 'Infinity-Launcher-Setup.exe'
 Copy-Item -LiteralPath $setup -Destination $easySetup -Force
+$namedSetup = Join-Path $distributionDir 'Infinity-Launcher-win-Setup.exe'
+Copy-Item -LiteralPath $setup -Destination $namedSetup -Force
+$portable = Join-Path $releaseDir 'InfinityLauncher-win-Portable.zip'
+if (-not (Test-Path -LiteralPath $portable)) { throw "Velopack did not create the portable package: $portable" }
+$namedPortable = Join-Path $distributionDir 'Infinity-Launcher-win-Portable.zip'
+Copy-Item -LiteralPath $portable -Destination $namedPortable -Force
 $legacySetup = Join-Path $distributionDir 'Infinity-Launcher-Velopack-Setup.exe'
 if (Test-Path -LiteralPath $legacySetup) {
     Remove-Item -LiteralPath $legacySetup -Force
 }
 Write-Host "`nInfinity Launcher setup ready: $easySetup" -ForegroundColor Green
+Write-Host "Release setup name: $namedSetup" -ForegroundColor Green
+Write-Host "Portable package ready: $namedPortable" -ForegroundColor Green
 Write-Host ('Size: {0:N1} MB' -f ((Get-Item -LiteralPath $easySetup).Length / 1MB))

@@ -906,25 +906,16 @@
                     <p class="tab-desc"><span data-i18n="tutorials.desc">Guides and tutorials for PVZ GW, PVZ GW 2, and PVZ Battle for Neighborville.</span></p>
                 </div>
                 <div class="tutorial-video-grid">
-                    <article class="tutorial-video-tile">
-                        <div class="tutorial-preview-frame" role="button" tabindex="0" onclick="openTutorialPlayer()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTutorialPlayer(); }" aria-label="Play video tutorial" data-i18n-aria-label="tutorials.play">
-                            <video id="tutorialPreviewVideo" class="tutorial-preview-video" playsinline preload="metadata">
-                                <source src="https://github.com/Frank17xx/public/releases/download/ewffws/Como.juagr.con.bots.en.los.tres.PVZ.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <div class="tutorial-tile-copy"><strong data-i18n="tutorials.bots_title">How to play with bots in all three PVZ games</strong></div>
-                    </article>
+                    <div class="tutorial-catalog-loading" id="tutorialCatalogLoading" data-i18n="tutorials.catalog_loading">Loading tutorials…</div>
                 </div>
                 <div class="tutorial-player-backdrop" id="tutorialPlayerBackdrop" onclick="if (event.target === this) closeTutorialPlayer()" aria-hidden="true">
                     <section class="tutorial-player-modal" role="dialog" aria-modal="true" aria-labelledby="tutorialPlayerTitle">
                         <header class="tutorial-player-header">
-                            <h2 id="tutorialPlayerTitle" data-i18n="tutorials.bots_title">How to play with bots in all three PVZ games</h2>
+                            <h2 id="tutorialPlayerTitle"></h2>
                             <button type="button" class="tutorial-player-close" onclick="closeTutorialPlayer()" aria-label="Close player" data-i18n-aria-label="tutorials.close">×</button>
                         </header>
                         <div class="tutorial-player-frame">
-                            <video id="tutorialPlayerVideo" playsinline preload="none">
-                                <source src="https://github.com/Frank17xx/public/releases/download/ewffws/Como.juagr.con.bots.en.los.tres.PVZ.mp4" type="video/mp4">
-                            </video>
+                            <video id="tutorialPlayerVideo" playsinline preload="none"></video>
                             <div id="tutorialPlaybackFeedback" class="tutorial-playback-feedback" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
                             <div class="tutorial-player-controls">
                                 <button id="tutorialPlayPause" type="button" class="tutorial-control-button" aria-label="Play" data-i18n-aria-label="tutorials.play" title="Play"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 12 7-12 7z"/></svg></span></button>

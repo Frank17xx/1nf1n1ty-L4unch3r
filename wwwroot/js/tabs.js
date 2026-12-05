@@ -1,3 +1,154 @@
+const tutorialCatalogUrl = 'https://raw.githubusercontent.com/Frank17xx/1nf1n1ty-L4unch3r/main/tutorials.json';
+const tutorialFallbackItems = [{
+    id: 'pvz-bots',
+    title: {
+        'en-US': 'How to play with bots in all three PVZ games',
+        'es-419': 'Cómo jugar con bots en los tres PVZ',
+        'zh-CN': '如何在三款PVZ游戏中与机器人一起游玩',
+        'zh-HK': '如何在三款PVZ遊戲中與機器人一起玩'
+    },
+    gameLabel: 'PVZ GW',
+    videoUrl: 'https://github.com/Frank17xx/public/releases/download/ewffws/Como.juagr.con.bots.en.los.tres.PVZ.mp4',
+    previewUrl: 'https://github.com/Frank17xx/public/releases/download/ewffws/Como.juagr.con.bots.en.los.tres.PVZ.mp4'
+}];
+let tutorialItems = tutorialFallbackItems;
+let tutorialCatalogRequest = null;
+
+function isTutorialHttpsUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return false;
+    try { return new URL(value).protocol === 'https:'; }
+    catch { return false; }
+}
+
+function normalizeTutorialCatalog(data) {
+    if (!Array.isArray(data?.tutorials)) return [];
+    const ids = new Set();
+    return data.tutorials.filter(item => {
+        if (!item || typeof item.id !== 'string' || !/^[a-z0-9-]{1,64}$/i.test(item.id) || ids.has(item.id)) return false;
+        if (!item.title || (typeof item.title !== 'string' && typeof item.title !== 'object')) return false;
+        if (!isTutorialHttpsUrl(item.videoUrl)) return false;
+        if (item.thumbnailUrl && !isTutorialHttpsUrl(item.thumbnailUrl)) return false;
+        if (item.previewUrl && !isTutorialHttpsUrl(item.previewUrl)) return false;
+        ids.add(item.id);
+        return true;
+    }).map(item => ({
+        id: item.id,
+        title: item.title,
+        gameLabel: typeof item.gameLabel === 'string' ? item.gameLabel : '',
+        videoUrl: item.videoUrl,
+        thumbnailUrl: item.thumbnailUrl || '',
+        previewUrl: item.previewUrl || ''
+    }));
+}
+
+function getTutorialTitle(item) {
+    if (typeof item.title === 'string') return item.title;
+    const lang = document.getElementById('languageSelect')?.value || localStorage.getItem('infinity_lang') || 'en-US';
+    return item.title?.[lang] || item.title?.[lang.split('-')[0]] || item.title?.['en-US'] || Object.values(item.title || {})[0] || '';
+}
+
+function renderTutorialCatalog(items) {
+    const grid = document.querySelector('.tutorial-video-grid');
+    if (!grid) return;
+    tutorialItems = items.length ? items : tutorialFallbackItems;
+    grid.replaceChildren();
+    tutorialItems.forEach(item => {
+        const tile = document.createElement('article');
+        tile.className = 'tutorial-video-tile';
+        const frame = document.createElement('div');
+        frame.className = 'tutorial-preview-frame';
+        frame.setAttribute('role', 'button');
+        frame.tabIndex = 0;
+        frame.setAttribute('aria-label', window.t('tutorials.play'));
+        frame.addEventListener('click', () => openTutorialPlayer(item.id));
+        frame.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openTutorialPlayer(item.id);
+            }
+        });
+
+        if (item.thumbnailUrl) {
+            const image = document.createElement('img');
+            image.className = 'tutorial-preview-image';
+            image.src = item.thumbnailUrl;
+            image.alt = '';
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            frame.appendChild(image);
+            const play = document.createElement('span');
+            play.className = 'tutorial-preview-play';
+            play.setAttribute('aria-hidden', 'true');
+            play.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+            frame.appendChild(play);
+        } else if (item.previewUrl) {
+            const video = document.createElement('video');
+            video.className = 'tutorial-preview-video';
+            video.dataset.previewSrc = item.previewUrl;
+            video.playsInline = true;
+            video.preload = 'none';
+            frame.appendChild(video);
+        } else {
+            const play = document.createElement('span');
+            play.className = 'tutorial-preview-play';
+            play.setAttribute('aria-hidden', 'true');
+            play.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+            frame.appendChild(play);
+        }
+
+        if (item.gameLabel) {
+            const badge = document.createElement('span');
+            badge.className = 'tutorial-game-badge';
+            badge.textContent = item.gameLabel;
+            frame.appendChild(badge);
+        }
+        const copy = document.createElement('div');
+        copy.className = 'tutorial-tile-copy';
+        const title = document.createElement('strong');
+        title.dataset.tutorialId = item.id;
+        title.textContent = getTutorialTitle(item);
+        copy.appendChild(title);
+        tile.append(frame, copy);
+        grid.appendChild(tile);
+    });
+    if (document.getElementById('tab-tutorials')?.classList.contains('active')) playTutorialPreview();
+}
+
+window.refreshTutorialCatalogLanguage = function () {
+    document.querySelectorAll('.tutorial-tile-copy strong[data-tutorial-id]').forEach(title => {
+        const item = tutorialItems.find(tutorial => tutorial.id === title.dataset.tutorialId);
+        if (item) title.textContent = getTutorialTitle(item);
+    });
+};
+
+async function loadTutorialCatalog() {
+    if (tutorialCatalogRequest) return tutorialCatalogRequest;
+    if (!window._tutorialCatalogInitialized) {
+        let cached = [];
+        try { cached = normalizeTutorialCatalog(JSON.parse(localStorage.getItem('infinity_tutorial_catalog') || 'null')); }
+        catch { cached = []; }
+        renderTutorialCatalog(cached.length ? cached : tutorialFallbackItems);
+        window._tutorialCatalogInitialized = true;
+    }
+    tutorialCatalogRequest = (async () => {
+        try {
+            const response = await fetch(tutorialCatalogUrl + '?v=' + Date.now(), { cache: 'no-store' });
+            if (!response.ok) throw new Error('Tutorial catalog request failed: ' + response.status);
+            const catalog = normalizeTutorialCatalog(await response.json());
+            if (!catalog.length) throw new Error('Tutorial catalog has no valid entries');
+            tutorialItems = catalog;
+            try { localStorage.setItem('infinity_tutorial_catalog', JSON.stringify({ tutorials: catalog })); }
+            catch { /* Keep the remote catalog available for this session when storage is full. */ }
+            renderTutorialCatalog(catalog);
+        } catch (error) {
+            console.warn('Using cached tutorial catalog:', error);
+        } finally {
+            tutorialCatalogRequest = null;
+        }
+    })();
+    return tutorialCatalogRequest;
+}
+
 function refreshProfileHeader() {
     const name = (document.getElementById('username')?.value || '').trim();
     const lang = document.getElementById('languageSelect')?.value || 'en-US';
@@ -56,47 +207,58 @@ function switchTab(tab) {
         if (typeof stopBrowserAutoRefresh === 'function') stopBrowserAutoRefresh();
     }
     syncFloatingFooter(tab);
-    if (tab === 'tutorials') playTutorialPreview();
+    if (tab === 'tutorials') { loadTutorialCatalog(); playTutorialPreview(); }
     else pauseTutorialPreview();
 }
 
 function playTutorialPreview() {
-    const video = document.getElementById('tutorialPreviewVideo');
-    if (!video) return;
-    const fitPreviewToVideo = () => {
-        if (!video.videoWidth || !video.videoHeight) return;
-        const frame = video.closest('.tutorial-preview-frame');
-        if (frame) frame.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
-    };
-    if (!video.dataset.previewSizingBound) {
-        video.dataset.previewSizingBound = 'true';
-        video.addEventListener('loadedmetadata', fitPreviewToVideo);
-        video.addEventListener('canplay', () => {
-            if (document.getElementById('tab-tutorials')?.classList.contains('active') && video.paused)
-                video.play().catch(() => {});
-        });
-    }
-    fitPreviewToVideo();
-    video.muted = true;
-    video.defaultMuted = true;
-    video.loop = true;
-    video.autoplay = true;
-    video.play().catch(() => {});
+    document.querySelectorAll('.tutorial-preview-video').forEach(video => {
+        const previewUrl = video.dataset.previewSrc;
+        if (!previewUrl) return;
+        const fitPreviewToVideo = () => {
+            if (!video.videoWidth || !video.videoHeight) return;
+            const frame = video.closest('.tutorial-preview-frame');
+            if (frame) frame.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+        };
+        if (!video.dataset.previewSizingBound) {
+            video.dataset.previewSizingBound = 'true';
+            video.addEventListener('loadedmetadata', fitPreviewToVideo);
+            video.addEventListener('canplay', () => {
+                if (document.getElementById('tab-tutorials')?.classList.contains('active') && video.paused && !document.body.classList.contains('tutorial-player-open'))
+                    video.play().catch(() => {});
+            });
+        }
+        if (video.getAttribute('src') !== previewUrl) {
+            video.src = previewUrl;
+            video.load();
+        }
+        fitPreviewToVideo();
+        video.muted = true;
+        video.defaultMuted = true;
+        video.loop = true;
+        video.autoplay = true;
+        video.play().catch(() => {});
+    });
 }
 
 function pauseTutorialPreview() {
-    const video = document.getElementById('tutorialPreviewVideo');
-    if (!video) return;
-    video.pause();
-    video.currentTime = 0;
+    document.querySelectorAll('.tutorial-preview-video').forEach(video => {
+        video.pause();
+        video.currentTime = 0;
+    });
 }
 
-function openTutorialPlayer() {
-    const preview = document.getElementById('tutorialPreviewVideo');
+function openTutorialPlayer(id) {
     const backdrop = document.getElementById('tutorialPlayerBackdrop');
     const video = document.getElementById('tutorialPlayerVideo');
-    if (!preview || !backdrop || !video) return;
-    preview.pause();
+    const item = tutorialItems.find(tutorial => tutorial.id === id) || tutorialItems[0];
+    if (!item || !backdrop || !video) return;
+    pauseTutorialPreview();
+    document.getElementById('tutorialPlayerTitle').textContent = getTutorialTitle(item);
+    video.pause();
+    video.src = item.videoUrl;
+    video.poster = item.thumbnailUrl || '';
+    video.load();
     backdrop.classList.add('is-open');
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.classList.add('tutorial-player-open');
@@ -115,6 +277,9 @@ function closeTutorialPlayer() {
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('tutorial-player-open');
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    video.load();
     playTutorialPreview();
 }
 

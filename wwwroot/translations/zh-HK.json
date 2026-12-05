@@ -1089,5 +1089,6 @@
   "tutorials.volume": "\u97f3\u91cf",
   "tutorials.loading": "\u6b63\u5728\u8f09\u5165\u5f71\u7247\u2026",
   "tutorials.load_error": "\u7121\u6cd5\u8f09\u5165\u5f71\u7247\u3002\u8acb\u6aa2\u67e5\u7db2\u7d61\u9023\u7dda\u5f8c\u518d\u8a66\u3002",
+  "tutorials.catalog_loading": "\u6b63\u5728\u8f09\u5165\u6559\u5b78\u6307\u5357\u2026",
   "tutorials.open_youtube": "\u5728 YouTube \u958b\u555f"
 }

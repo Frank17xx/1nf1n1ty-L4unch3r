@@ -1090,5 +1090,6 @@
   "tutorials.volume": "Volumen",
   "tutorials.loading": "Cargando video\u2026",
   "tutorials.load_error": "No se pudo cargar el video. Revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.",
+  "tutorials.catalog_loading": "Cargando tutoriales…",
   "tutorials.open_youtube": "Abrir en YouTube"
 }

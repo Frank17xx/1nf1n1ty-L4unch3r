@@ -1091,5 +1091,6 @@
   "tutorials.volume": "Volume",
   "tutorials.loading": "Loading video\u2026",
   "tutorials.load_error": "The video could not be loaded. Check your connection and try again.",
+  "tutorials.catalog_loading": "Loading tutorials…",
   "tutorials.open_youtube": "Open on YouTube"
 }

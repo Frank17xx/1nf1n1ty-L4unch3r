@@ -207,14 +207,32 @@ function checkForUpdatesNow() {
 }
 
 function applyUpdateStatus(data) {
+    window._launcherUpdateStatus = data || { state: 'idle' };
     const status = document.getElementById('updateStatus');
     const button = document.getElementById('checkForUpdatesBtn');
-    if (!status) return;
     const state = data?.state || 'idle';
     const variables = { version: data?.version || '', progress: Number(data?.progress) || 0 };
-    status.textContent = t('profile.updates_status_' + state, variables);
-    status.dataset.state = state;
+    if (status) {
+        status.textContent = t('profile.updates_status_' + state, variables);
+        status.dataset.state = state;
+    }
     if (button) button.disabled = state === 'checking' || state === 'downloading';
+    renderLauncherUpdateBanner();
+}
+
+function renderLauncherUpdateBanner() {
+    const banner = document.getElementById('launcherUpdateBanner');
+    if (!banner) return;
+    const data = window._launcherUpdateStatus || {};
+    const state = data.state || 'idle';
+    const visible = state === 'downloading' || state === 'ready';
+    banner.hidden = !visible;
+    if (!visible) return;
+    const variables = { version: data.version || '', progress: Number(data.progress) || 0 };
+    const title = document.getElementById('launcherUpdateTitle');
+    const message = document.getElementById('launcherUpdateMessage');
+    if (title) title.textContent = t('updates.banner_title', variables);
+    if (message) message.textContent = t(state === 'ready' ? 'updates.banner_ready' : 'updates.banner_downloading', variables);
 }
 
 // This file is concatenated inside the app's ready callback; expose handlers
@@ -238,7 +256,8 @@ Object.assign(window, {
     initializeUpdateSettings,
     onAutoUpdatesChanged,
     checkForUpdatesNow,
-    applyUpdateStatus
+    applyUpdateStatus,
+    renderLauncherUpdateBanner
 });
 
 applyPersistedColorTheme(document.body.dataset.colorTheme || 'vortex');

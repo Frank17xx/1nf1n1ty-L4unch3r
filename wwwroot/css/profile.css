@@ -67,6 +67,14 @@
 .update-status { color: var(--text-muted); font-size: 12px; line-height: 1.45; }
 .update-status[data-state="ready"], .update-status[data-state="upToDate"] { color: var(--accent); }
 .update-status[data-state="failed"] { color: var(--danger, #e66); }
+.launcher-update-banner { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; padding: 15px 18px; border: 1px solid rgba(var(--accent-rgb), .48); border-radius: var(--radius-lg); background: linear-gradient(110deg, rgba(var(--accent-rgb), .17), var(--bg-card)); box-shadow: 0 8px 24px rgba(var(--accent-rgb), .12); color: var(--text-primary); }
+.launcher-update-banner[hidden] { display: none; }
+.launcher-update-icon { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 12px; background: rgba(var(--accent-rgb), .15); color: var(--accent); }
+.launcher-update-copy { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.launcher-update-copy strong { color: var(--text-primary); font-size: 14px; }
+.launcher-update-copy span { color: var(--text-muted); font-size: 12px; line-height: 1.45; }
+.launcher-update-action { flex: 0 0 auto; }
+@media (max-width: 560px) { .launcher-update-banner { align-items: flex-start; flex-wrap: wrap; } .launcher-update-copy { flex-basis: calc(100% - 60px); } .launcher-update-action { margin-left: 54px; } }
 @media (max-width: 560px) { .update-preference-actions { align-items: flex-start; flex-direction: column; } }
 
 .language-select-source { display: none; }

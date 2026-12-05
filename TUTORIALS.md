@@ -16,7 +16,7 @@ The launcher reads `tutorials.json` from the repository's `main` branch whenever
     "zh-CN": "简体中文标题",
     "zh-HK": "繁體中文標題"
   },
-  "gameLabel": "PVZ GW 2",
+  "gameLabels": ["PVZ GW 2"],
   "videoUrl": "https://github.com/OWNER/REPOSITORY/releases/download/TAG/video.mp4",
   "thumbnailUrl": "https://github.com/OWNER/REPOSITORY/releases/download/TAG/thumbnail.jpg"
 }

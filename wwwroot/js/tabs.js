@@ -7,7 +7,7 @@ const tutorialFallbackItems = [{
         'zh-CN': '如何在三款PVZ游戏中与机器人一起游玩',
         'zh-HK': '如何在三款PVZ遊戲中與機器人一起玩'
     },
-    gameLabel: 'PVZ GW',
+    gameLabels: ['PVZ GW', 'PVZ GW 2', 'PVZ BFN'],
     videoUrl: 'https://github.com/Frank17xx/public/releases/download/ewffws/Como.juagr.con.bots.en.los.tres.PVZ.mp4',
     previewUrl: 'https://github.com/Frank17xx/public/releases/download/ewffws/Como.juagr.con.bots.en.los.tres.PVZ.mp4'
 }];
@@ -34,7 +34,9 @@ function normalizeTutorialCatalog(data) {
     }).map(item => ({
         id: item.id,
         title: item.title,
-        gameLabel: typeof item.gameLabel === 'string' ? item.gameLabel : '',
+        gameLabels: (Array.isArray(item.gameLabels) ? item.gameLabels : (typeof item.gameLabel === 'string' ? [item.gameLabel] : []))
+            .filter(label => typeof label === 'string' && label.trim())
+            .slice(0, 6),
         videoUrl: item.videoUrl,
         thumbnailUrl: item.thumbnailUrl || '',
         previewUrl: item.previewUrl || ''
@@ -96,11 +98,16 @@ function renderTutorialCatalog(items) {
             frame.appendChild(play);
         }
 
-        if (item.gameLabel) {
-            const badge = document.createElement('span');
-            badge.className = 'tutorial-game-badge';
-            badge.textContent = item.gameLabel;
-            frame.appendChild(badge);
+        if (item.gameLabels.length) {
+            const badges = document.createElement('div');
+            badges.className = 'tutorial-game-badges';
+            item.gameLabels.forEach(label => {
+                const badge = document.createElement('span');
+                badge.className = 'tutorial-game-badge';
+                badge.textContent = label;
+                badges.appendChild(badge);
+            });
+            frame.appendChild(badges);
         }
         const copy = document.createElement('div');
         copy.className = 'tutorial-tile-copy';

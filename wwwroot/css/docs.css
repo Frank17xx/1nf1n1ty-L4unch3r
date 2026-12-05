@@ -145,7 +145,8 @@
 .tutorial-preview-play { position: absolute; top: 50%; left: 50%; display: grid; width: 54px; height: 54px; place-items: center; transform: translate(-50%, -50%); border: 1px solid rgba(var(--accent-rgb), .8); border-radius: 50%; background: rgba(var(--accent-rgb), .82); color: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); transition: transform var(--transition), background var(--transition); }
 .tutorial-preview-frame:hover .tutorial-preview-play { transform: translate(-50%, -50%) scale(1.08); background: var(--accent); }
 .tutorial-preview-play svg { width: 23px; height: 23px; fill: currentColor; }
-.tutorial-game-badge { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); overflow: hidden; padding: 4px 8px; border: 1px solid rgba(var(--accent-rgb), .5); border-radius: 999px; background: var(--bg-card); color: var(--accent); font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.tutorial-game-badges { position: absolute; z-index: 2; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 5px; max-width: calc(100% - 16px); pointer-events: none; }
+.tutorial-game-badge { flex: 0 0 auto; padding: 4px 8px; border: 1px solid rgba(var(--accent-rgb), .62); border-radius: 999px; background: var(--bg-card); color: var(--accent); font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .tutorial-catalog-loading { grid-column: 1 / -1; padding: 18px; color: var(--text-muted); font-size: 13px; }
 .tutorial-preview-trigger {
     display: block;

@@ -11,6 +11,7 @@ This version uses Radmin VPN for hosting and joining games. The server browser d
 - **Host a Server**: Automatic detection of the Radmin VPN address; `Red:` and `Contraseña:` notes are shown on the server card, along with map, mode, options and playlist.
 - **Playlists**: Editor for custom level and mode rotations.
 - **Documentation**: Quick start, joining/hosting guides, server commands and map/mode references.
+- **Tutorials**: Video guide catalog with game tags, preview cards, and an in-app player that remembers playback position and volume. The catalog can be updated without a new launcher release.
 - **Instances**: Process list, console, players and server/moderation panel.
 - **Profile**: Display name, avatar, language and color theme.
 - **Automatic Updates**: Checks the public GitHub Releases feed and downloads updates in the background when enabled.
@@ -74,6 +75,7 @@ build-velopack-installer.ps1 Installer/package build script
 Docs/                        Hosting, joining and playlist guides
 InfinityLauncher/            C# launcher backend (Photino.NET, .NET 8)
 wwwroot/                     Frontend (HTML/CSS/JS)
+tutorials.json               Live video tutorial catalog
 tools/                       rcedit and Velopack CLI
 Properties/                  Assembly info
 .github/workflows/           Versioned release publishing

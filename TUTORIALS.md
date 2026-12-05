@@ -1,27 +1,12 @@
-# Adding tutorial videos
+# Agregar tutoriales
 
-The launcher reads `tutorials.json` from the repository's `main` branch whenever someone opens **Tutoriales**. New entries appear without rebuilding or releasing the launcher. The last downloaded catalog is kept as an offline fallback.
+El título se muestra debajo del video y las etiquetas se ponen junto a la miniatura. Puedes escribir las etiquetas que quieras para cada tutorial (por ejemplo: `PVZ GW, PVZ GW 2, PVZ BFN`).
 
-## Add a video
+## Pasos
 
-1. Upload the MP4 and a 16:9 thumbnail image to a public GitHub Release (the existing `Frank17xx/public` repository is fine) and copy their direct download URLs.
-2. Add an entry to the `tutorials` array in `tutorials.json`:
+1. Sube primero el video MP4 a un Release público de GitHub y copia su enlace directo de descarga.
+2. En esta carpeta, haz doble clic en `Agregar-Tutorial.cmd`.
+3. Escribe el título, las etiquetas separadas por comas y el enlace del MP4. La miniatura es opcional; si agregas una, evita que la tarjeta tenga que cargar el video para mostrar una vista previa.
+4. Confirma la publicación cuando el script te pregunte. Se actualiza `tutorials.json` en `main`; **no se crea una nueva versión del launcher**.
 
-```json
-{
-  "id": "unique-lowercase-id",
-  "title": {
-    "es-419": "Título en español",
-    "en-US": "English title",
-    "zh-CN": "简体中文标题",
-    "zh-HK": "繁體中文標題"
-  },
-  "gameLabels": ["PVZ GW 2"],
-  "videoUrl": "https://github.com/OWNER/REPOSITORY/releases/download/TAG/video.mp4",
-  "thumbnailUrl": "https://github.com/OWNER/REPOSITORY/releases/download/TAG/thumbnail.jpg"
-}
-```
-
-3. Commit and push the catalog change to `main`. The launcher fetches it the next time a user opens **Tutoriales**. Use `previewUrl` only when you want a muted video preview to autoplay in the card; a thumbnail keeps browsing lighter for users with slower connections.
-
-Use a unique `id` containing only letters, numbers, and hyphens. Video, preview, and thumbnail links must use HTTPS.
+Los usuarios verán el tutorial al volver a abrir la sección **Tutoriales**. El launcher guarda el último catálogo recibido para poder mostrarlo si no hay conexión.

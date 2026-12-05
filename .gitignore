@@ -35,3 +35,5 @@ tools/velopack-cli/
 /Agregar-Tutorial.cmd
 /Agregar-Tutorial.ps1
 /TUTORIALS.md
+/gestionar_tutoriales.py
+/tutorials.json.tmp

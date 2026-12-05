@@ -56,6 +56,162 @@ function switchTab(tab) {
         if (typeof stopBrowserAutoRefresh === 'function') stopBrowserAutoRefresh();
     }
     syncFloatingFooter(tab);
+    if (tab === 'tutorials') playTutorialPreview();
+    else pauseTutorialPreview();
+}
+
+function playTutorialPreview() {
+    const video = document.getElementById('tutorialPreviewVideo');
+    if (!video) return;
+    const fitPreviewToVideo = () => {
+        if (!video.videoWidth || !video.videoHeight) return;
+        const frame = video.closest('.tutorial-preview-frame');
+        if (frame) frame.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+    };
+    if (!video.dataset.previewSizingBound) {
+        video.dataset.previewSizingBound = 'true';
+        video.addEventListener('loadedmetadata', fitPreviewToVideo);
+        video.addEventListener('canplay', () => {
+            if (document.getElementById('tab-tutorials')?.classList.contains('active') && video.paused)
+                video.play().catch(() => {});
+        });
+    }
+    fitPreviewToVideo();
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.play().catch(() => {});
+}
+
+function pauseTutorialPreview() {
+    const video = document.getElementById('tutorialPreviewVideo');
+    if (!video) return;
+    video.pause();
+    video.currentTime = 0;
+}
+
+function openTutorialPlayer() {
+    const preview = document.getElementById('tutorialPreviewVideo');
+    const backdrop = document.getElementById('tutorialPlayerBackdrop');
+    const video = document.getElementById('tutorialPlayerVideo');
+    if (!preview || !backdrop || !video) return;
+    preview.pause();
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('tutorial-player-open');
+    initTutorialControls(video);
+    video.currentTime = 0;
+    video.muted = false;
+    video.play().catch(() => {});
+}
+
+function closeTutorialPlayer() {
+    const backdrop = document.getElementById('tutorialPlayerBackdrop');
+    const video = document.getElementById('tutorialPlayerVideo');
+    if (!backdrop || !video) return;
+    video.pause();
+    video.currentTime = 0;
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('tutorial-player-open');
+    playTutorialPreview();
+}
+
+let tutorialPlaybackFeedbackTimer = 0;
+function showTutorialPlaybackFeedback(isPlaying) {
+    const feedback = document.getElementById('tutorialPlaybackFeedback');
+    if (!feedback) return;
+    feedback.innerHTML = isPlaying
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+    feedback.classList.remove('is-visible');
+    void feedback.offsetWidth;
+    feedback.classList.add('is-visible');
+    clearTimeout(tutorialPlaybackFeedbackTimer);
+    tutorialPlaybackFeedbackTimer = setTimeout(() => feedback.classList.remove('is-visible'), 620);
+}
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.getElementById('tutorialPlayerBackdrop')?.classList.contains('is-open'))
+        closeTutorialPlayer();
+});
+
+function initTutorialControls(video) {
+    if (video.dataset.controlsReady) return;
+    video.dataset.controlsReady = 'true';
+    const playButton = document.getElementById('tutorialPlayPause');
+    const muteButton = document.getElementById('tutorialMute');
+    const seek = document.getElementById('tutorialSeek');
+    const volume = document.getElementById('tutorialVolume');
+    const time = document.getElementById('tutorialTime');
+    const fullscreen = document.getElementById('tutorialFullscreen');
+    const icons = {
+        play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 12 7-12 7z"/></svg>',
+        pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+        muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>'
+    };
+    const format = value => {
+        if (!Number.isFinite(value)) return '0:00';
+        const seconds = Math.floor(value);
+        return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    };
+    const updatePlay = () => {
+        const playing = !video.paused && !video.ended;
+        playButton.querySelector('span').innerHTML = playing ? icons.pause : icons.play;
+        const label = window.t(playing ? 'tutorials.pause' : 'tutorials.play');
+        playButton.setAttribute('aria-label', label);
+        playButton.title = label;
+    };
+    const updateMute = () => {
+        const muted = video.muted || video.volume === 0;
+        muteButton.querySelector('span').innerHTML = muted ? icons.muted : icons.sound;
+        const label = window.t(muted ? 'tutorials.unmute' : 'tutorials.mute');
+        muteButton.setAttribute('aria-label', label);
+        muteButton.title = label;
+    };
+    const updateTime = () => {
+        const duration = Number.isFinite(video.duration) ? video.duration : 0;
+        time.textContent = format(video.currentTime) + ' / ' + format(duration);
+        if (!seek.matches(':active')) {
+            seek.value = duration ? String(Math.round(video.currentTime / duration * 1000)) : '0';
+            seek.style.setProperty('--seek-progress', duration ? (video.currentTime / duration * 100) + '%' : '0%');
+        }
+    };
+    const togglePlayback = () => {
+        if (video.paused) video.play().then(() => showTutorialPlaybackFeedback(true)).catch(() => {});
+        else { video.pause(); showTutorialPlaybackFeedback(false); }
+    };
+    playButton.addEventListener('click', togglePlayback);
+    video.addEventListener('click', togglePlayback);
+    muteButton.addEventListener('click', () => { video.muted = !video.muted; updateMute(); });
+    seek.addEventListener('input', () => {
+        seek.style.setProperty('--seek-progress', (Number(seek.value) / 10) + '%');
+        if (Number.isFinite(video.duration) && video.duration > 0)
+            video.currentTime = Number(seek.value) / 1000 * video.duration;
+    });
+    volume.addEventListener('input', () => {
+        video.volume = Number(volume.value);
+        volume.style.setProperty('--volume-level', (video.volume * 100) + '%');
+        video.muted = video.volume === 0;
+        updateMute();
+    });
+    fullscreen.addEventListener('click', () => {
+        const frame = document.querySelector('.tutorial-player-frame');
+        if (!document.fullscreenElement) frame?.requestFullscreen?.();
+        else document.exitFullscreen?.();
+    });
+    video.addEventListener('play', updatePlay);
+    video.addEventListener('pause', updatePlay);
+    video.addEventListener('ended', updatePlay);
+    video.addEventListener('timeupdate', updateTime);
+    video.addEventListener('loadedmetadata', updateTime);
+    video.addEventListener('durationchange', updateTime);
+    video.addEventListener('volumechange', updateMute);
+    updatePlay();
+    updateMute();
+    updateTime();
 }
 
 // host sub-tabs (network, map & mode, modifiers, anticheat, playlist)

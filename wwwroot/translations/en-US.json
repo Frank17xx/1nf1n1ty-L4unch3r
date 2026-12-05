@@ -1071,5 +1071,21 @@
   "profile.gradient_neon": "Neon",
   "profile.gradient_volcanic": "Volcanic",
   "join.no_servers_suffix": "to get started.",
-  "status.relay_code_unknown": "Unknown relay code. Check that the host shared the right code and that the relay is active."
+  "status.relay_code_unknown": "Unknown relay code. Check that the host shared the right code and that the relay is active.",
+  "nav.tutorials": "Tutorials",
+  "tutorials.title": "Tutorials",
+  "tutorials.desc": "Guides and tutorials for PVZ GW, PVZ GW 2, and PVZ Battle for Neighborville.",
+  "tutorials.bots_title": "How to play with bots in all three PVZ games",
+  "tutorials.watch_video": "Watch video",
+  "tutorials.close": "Close player",
+  "tutorials.play": "Play",
+  "tutorials.pause": "Pause",
+  "tutorials.mute": "Mute",
+  "tutorials.unmute": "Unmute",
+  "tutorials.fullscreen": "Fullscreen",
+  "tutorials.seek": "Seek video",
+  "tutorials.volume": "Volume",
+  "tutorials.loading": "Loading video\u2026",
+  "tutorials.load_error": "The video could not be loaded. Check your connection and try again.",
+  "tutorials.open_youtube": "Open on YouTube"
 }

@@ -1069,5 +1069,21 @@
   "profile.gradient_neon": "\u9713\u8679",
   "profile.gradient_volcanic": "\u706b\u5c71",
   "join.no_servers_suffix": "\u5373\u53ef\u5f00\u59cb\u3002",
-  "status.relay_code_unknown": "\u4e2d\u7ee7\u4ee3\u7801\u65e0\u6548\u3002\u8bf7\u786e\u8ba4\u4e3b\u673a\u63d0\u4f9b\u7684\u4ee3\u7801\u6b63\u786e\uff0c\u4e14\u4e2d\u7ee7\u670d\u52a1\u4ecd\u5728\u8fd0\u884c\u3002"
+  "status.relay_code_unknown": "\u4e2d\u7ee7\u4ee3\u7801\u65e0\u6548\u3002\u8bf7\u786e\u8ba4\u4e3b\u673a\u63d0\u4f9b\u7684\u4ee3\u7801\u6b63\u786e\uff0c\u4e14\u4e2d\u7ee7\u670d\u52a1\u4ecd\u5728\u8fd0\u884c\u3002",
+  "nav.tutorials": "\u6559\u7a0b",
+  "tutorials.title": "\u6559\u7a0b",
+  "tutorials.desc": "PVZ GW\u3001PVZ GW 2 \u548c PVZ Battle for Neighborville \u7684\u6307\u5357\u4e0e\u6559\u7a0b\u3002",
+  "tutorials.bots_title": "\u5982\u4f55\u5728\u4e09\u6b3e PVZ \u6e38\u620f\u4e2d\u4e0e\u673a\u5668\u4eba\u6e38\u73a9",
+  "tutorials.watch_video": "\u89c2\u770b\u89c6\u9891",
+  "tutorials.close": "\u5173\u95ed\u64ad\u653e\u5668",
+  "tutorials.play": "\u64ad\u653e",
+  "tutorials.pause": "\u6682\u505c",
+  "tutorials.mute": "\u9759\u97f3",
+  "tutorials.unmute": "\u53d6\u6d88\u9759\u97f3",
+  "tutorials.fullscreen": "\u5168\u5c4f",
+  "tutorials.seek": "\u8c03\u6574\u89c6\u9891\u8fdb\u5ea6",
+  "tutorials.volume": "\u97f3\u91cf",
+  "tutorials.loading": "\u6b63\u5728\u52a0\u8f7d\u89c6\u9891\u2026",
+  "tutorials.load_error": "\u65e0\u6cd5\u52a0\u8f7d\u89c6\u9891\u3002\u8bf7\u68c0\u67e5\u7f51\u7edc\u8fde\u63a5\u540e\u91cd\u8bd5\u3002",
+  "tutorials.open_youtube": "\u5728 YouTube \u6253\u5f00"
 }

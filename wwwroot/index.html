@@ -172,7 +172,7 @@
                         <strong id="launcherUpdateTitle"></strong>
                         <span id="launcherUpdateMessage"></span>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm launcher-update-action" onclick="switchTab('profile')" data-i18n="updates.banner_action">Ver estado</button>
+                    <button type="button" class="btn btn-primary btn-sm launcher-update-action" onclick="openUpdateSettings()" data-i18n="updates.banner_action">Ver estado</button>
                 </div>
 <div class="tab-content active" id="tab-join">
                 <div class="tab-header-row">
@@ -380,7 +380,7 @@
             <input type="text" id="additionalArgs" class="text-input" placeholder="Optional extra arguments" data-i18n-placeholder="profile.launch_args_placeholder" oninput="onProfileFieldChanged()">
         </div>
     </section>
-    <section class="profile-section">
+    <section class="profile-section" id="profileUpdatesSection">
         <div class="profile-section-title" data-i18n="profile.updates_section">Launcher Updates</div>
         <div class="update-preference-card">
             <label class="update-preference-row">

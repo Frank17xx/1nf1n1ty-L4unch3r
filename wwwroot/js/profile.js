@@ -206,6 +206,21 @@ function checkForUpdatesNow() {
     send('checkForUpdates', { automatic: false });
 }
 
+function openUpdateSettings() {
+    switchTab('profile');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        const scroller = document.querySelector('.content');
+        const section = document.getElementById('profileUpdatesSection');
+        if (!scroller || !section) return;
+        const banner = document.getElementById('launcherUpdateBanner');
+        const reservedTop = banner && !banner.hidden ? banner.getBoundingClientRect().height + 28 : 20;
+        const scrollerTop = scroller.getBoundingClientRect().top;
+        const sectionTop = section.getBoundingClientRect().top;
+        const targetScroll = scroller.scrollTop + sectionTop - scrollerTop - reservedTop;
+        scroller.scrollTo({ top: Math.max(0, targetScroll), behavior: 'smooth' });
+    }));
+}
+
 function applyUpdateStatus(data) {
     window._launcherUpdateStatus = data || { state: 'idle' };
     const status = document.getElementById('updateStatus');
@@ -256,6 +271,7 @@ Object.assign(window, {
     initializeUpdateSettings,
     onAutoUpdatesChanged,
     checkForUpdatesNow,
+    openUpdateSettings,
     applyUpdateStatus,
     renderLauncherUpdateBanner
 });

@@ -318,6 +318,15 @@ function initTutorialControls(video) {
     const volume = document.getElementById('tutorialVolume');
     const time = document.getElementById('tutorialTime');
     const fullscreen = document.getElementById('tutorialFullscreen');
+    let savedVolume = 1;
+    try {
+        const storedVolume = localStorage.getItem('infinity_tutorial_volume');
+        if (storedVolume !== null && Number.isFinite(Number(storedVolume)))
+            savedVolume = Math.max(0, Math.min(1, Number(storedVolume)));
+    } catch { /* Use the default volume if local storage is unavailable. */ }
+    video.volume = savedVolume;
+    volume.value = String(savedVolume);
+    volume.style.setProperty('--volume-level', (savedVolume * 100) + '%');
     const icons = {
         play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 12 7-12 7z"/></svg>',
         pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>',
@@ -366,6 +375,8 @@ function initTutorialControls(video) {
     volume.addEventListener('input', () => {
         video.volume = Number(volume.value);
         volume.style.setProperty('--volume-level', (video.volume * 100) + '%');
+        try { localStorage.setItem('infinity_tutorial_volume', String(video.volume)); }
+        catch { /* Keep the current volume for this session if storage is unavailable. */ }
         video.muted = video.volume === 0;
         updateMute();
     });

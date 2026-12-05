@@ -79,6 +79,22 @@ public partial class MessageHandler
 			if (msg["darkMode"] != null) root["DarkMode"] = (bool?)msg["darkMode"];
 			if (msg["colorTheme"] != null && IsValidColorTheme((string?)msg["colorTheme"])) root["ColorTheme"] = (string?)msg["colorTheme"];
 			if (msg["language"] != null) root["Language"] = (string?)msg["language"];
+			if (msg["tutorialVolume"]?.Type is JTokenType.Float or JTokenType.Integer)
+			{
+				double tutorialVolume = (double)msg["tutorialVolume"]!;
+				if (double.IsFinite(tutorialVolume)) root["TutorialVolume"] = Math.Clamp(tutorialVolume, 0d, 1d);
+			}
+			if (msg["tutorialId"]?.Type == JTokenType.String && msg["tutorialPosition"]?.Type is JTokenType.Float or JTokenType.Integer)
+			{
+				string tutorialId = ((string?)msg["tutorialId"] ?? "").Trim();
+				double tutorialPosition = (double)msg["tutorialPosition"]!;
+				if (tutorialId.Length is > 0 and <= 100 && double.IsFinite(tutorialPosition) && tutorialPosition >= 0)
+				{
+					JObject positions = root["TutorialPositions"] as JObject ?? new JObject();
+					positions[tutorialId] = tutorialPosition;
+					root["TutorialPositions"] = positions;
+				}
+			}
 			File.WriteAllText(filePath, root.ToString());
 		}
 		catch { }
@@ -190,6 +206,13 @@ public partial class MessageHandler
 				if (root["DarkMode"] != null) response["darkMode"] = root["DarkMode"];
 				response["colorTheme"] = IsValidColorTheme((string?)root["ColorTheme"]) ? (string?)root["ColorTheme"] : "vortex";
 				if (root["Language"] != null) response["language"] = (string?)root["Language"];
+				if (root["TutorialVolume"]?.Type is JTokenType.Float or JTokenType.Integer)
+				{
+					double tutorialVolume = (double)root["TutorialVolume"]!;
+					if (double.IsFinite(tutorialVolume)) response["tutorialVolume"] = Math.Clamp(tutorialVolume, 0d, 1d);
+				}
+				if (root["TutorialPositions"] is JObject tutorialPositions)
+					response["tutorialPositions"] = tutorialPositions.DeepClone();
 				if (root["Username"] != null) response["username"] = (string?)root["Username"];
 				if (root["AvatarData"] != null) response["avatarData"] = (string?)root["AvatarData"];
 				if (root["FOV"] != null) response["fov"] = (string?)root["FOV"];

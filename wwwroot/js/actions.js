@@ -237,6 +237,10 @@ function onDetectedDeviceIpUpdate(data) {
 }
 
 function loadUserData(data) {
+    if (data.tutorialVolume !== undefined && typeof applyTutorialVolumePreference === 'function')
+        applyTutorialVolumePreference(data.tutorialVolume);
+    if (data.tutorialPositions && typeof data.tutorialPositions === 'object')
+        window._tutorialPositions = data.tutorialPositions;
     if (data.game) {
         isApplyingBackendState = true;
         selectGame(data.game);

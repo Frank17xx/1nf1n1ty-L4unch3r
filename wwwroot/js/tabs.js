@@ -262,6 +262,8 @@ function openTutorialPlayer(id) {
     if (!item || !backdrop || !video) return;
     pauseTutorialPreview();
     document.getElementById('tutorialPlayerTitle').textContent = getTutorialTitle(item);
+    video.dataset.tutorialId = item.id;
+    delete video.dataset.restoredTutorialId;
     video.pause();
     video.src = item.videoUrl;
     video.poster = item.thumbnailUrl || '';
@@ -270,7 +272,6 @@ function openTutorialPlayer(id) {
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.classList.add('tutorial-player-open');
     initTutorialControls(video);
-    video.currentTime = 0;
     video.muted = false;
     video.play().catch(() => {});
 }
@@ -279,8 +280,8 @@ function closeTutorialPlayer() {
     const backdrop = document.getElementById('tutorialPlayerBackdrop');
     const video = document.getElementById('tutorialPlayerVideo');
     if (!backdrop || !video) return;
+    saveTutorialPosition(video, true);
     video.pause();
-    video.currentTime = 0;
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('tutorial-player-open');
@@ -304,6 +305,32 @@ function showTutorialPlaybackFeedback(isPlaying) {
     tutorialPlaybackFeedbackTimer = setTimeout(() => feedback.classList.remove('is-visible'), 620);
 }
 
+function saveTutorialPosition(video, force = false, positionOverride = null) {
+    const tutorialId = video.dataset.tutorialId;
+    const position = positionOverride === null ? video.currentTime : positionOverride;
+    if (!tutorialId || !Number.isFinite(position) || position < 0) return;
+    const positions = window._tutorialPositions || (window._tutorialPositions = {});
+    positions[tutorialId] = position;
+    try { localStorage.setItem('infinity_tutorial_positions', JSON.stringify(positions)); } catch { }
+    const now = Date.now();
+    if (!force && now - (window._tutorialPositionLastSavedAt || 0) < 2500) return;
+    window._tutorialPositionLastSavedAt = now;
+    send('saveProfile', { tutorialId, tutorialPosition: position });
+}
+
+function restoreTutorialPosition(video) {
+    const tutorialId = video.dataset.tutorialId;
+    if (!tutorialId || video.dataset.restoredTutorialId === tutorialId || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    video.dataset.restoredTutorialId = tutorialId;
+    let positions = window._tutorialPositions;
+    if (!positions) {
+        try { positions = JSON.parse(localStorage.getItem('infinity_tutorial_positions') || '{}'); } catch { positions = {}; }
+    }
+    const position = Number(positions?.[tutorialId]);
+    if (Number.isFinite(position) && position > 0)
+        video.currentTime = Math.min(position, Math.max(0, video.duration - 0.5));
+}
+
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && document.getElementById('tutorialPlayerBackdrop')?.classList.contains('is-open'))
         closeTutorialPlayer();
@@ -318,12 +345,14 @@ function initTutorialControls(video) {
     const volume = document.getElementById('tutorialVolume');
     const time = document.getElementById('tutorialTime');
     const fullscreen = document.getElementById('tutorialFullscreen');
-    let savedVolume = 1;
-    try {
-        const storedVolume = localStorage.getItem('infinity_tutorial_volume');
-        if (storedVolume !== null && Number.isFinite(Number(storedVolume)))
-            savedVolume = Math.max(0, Math.min(1, Number(storedVolume)));
-    } catch { /* Use the default volume if local storage is unavailable. */ }
+    let savedVolume = Number.isFinite(window._tutorialVolumePreference) ? window._tutorialVolumePreference : 1;
+    if (!Number.isFinite(window._tutorialVolumePreference)) {
+        try {
+            const storedVolume = localStorage.getItem('infinity_tutorial_volume');
+            if (storedVolume !== null && Number.isFinite(Number(storedVolume)))
+                savedVolume = Math.max(0, Math.min(1, Number(storedVolume)));
+        } catch { /* The native preference is the persistent source of truth. */ }
+    }
     video.volume = savedVolume;
     volume.value = String(savedVolume);
     volume.style.setProperty('--volume-level', (savedVolume * 100) + '%');
@@ -375,26 +404,46 @@ function initTutorialControls(video) {
     volume.addEventListener('input', () => {
         video.volume = Number(volume.value);
         volume.style.setProperty('--volume-level', (video.volume * 100) + '%');
+        window._tutorialVolumePreference = video.volume;
+        window._tutorialVolumeChangedByUser = true;
         try { localStorage.setItem('infinity_tutorial_volume', String(video.volume)); }
-        catch { /* Keep the current volume for this session if storage is unavailable. */ }
+        catch { /* Native preferences persist the volume across sessions. */ }
         video.muted = video.volume === 0;
         updateMute();
+        clearTimeout(window._tutorialVolumeSaveTimer);
+        window._tutorialVolumeSaveTimer = setTimeout(() => send('saveProfile', { tutorialVolume: video.volume }), 200);
     });
+    volume.addEventListener('change', () => send('saveProfile', { tutorialVolume: video.volume }));
     fullscreen.addEventListener('click', () => {
         const frame = document.querySelector('.tutorial-player-frame');
         if (!document.fullscreenElement) frame?.requestFullscreen?.();
         else document.exitFullscreen?.();
     });
     video.addEventListener('play', updatePlay);
-    video.addEventListener('pause', updatePlay);
-    video.addEventListener('ended', updatePlay);
-    video.addEventListener('timeupdate', updateTime);
-    video.addEventListener('loadedmetadata', updateTime);
+    video.addEventListener('pause', () => { updatePlay(); saveTutorialPosition(video, true); });
+    video.addEventListener('ended', () => { updatePlay(); saveTutorialPosition(video, true, 0); });
+    video.addEventListener('timeupdate', () => { updateTime(); saveTutorialPosition(video); });
+    video.addEventListener('loadedmetadata', () => { restoreTutorialPosition(video); updateTime(); });
     video.addEventListener('durationchange', updateTime);
     video.addEventListener('volumechange', updateMute);
     updatePlay();
     updateMute();
     updateTime();
+}
+
+function applyTutorialVolumePreference(value) {
+    const volume = Number(value);
+    if (!Number.isFinite(volume) || window._tutorialVolumeChangedByUser) return;
+    const normalizedVolume = Math.max(0, Math.min(1, volume));
+    window._tutorialVolumePreference = normalizedVolume;
+    try { localStorage.setItem('infinity_tutorial_volume', String(normalizedVolume)); } catch { }
+    const playerVolume = document.getElementById('tutorialVolume');
+    const video = document.getElementById('tutorialPlayerVideo');
+    if (playerVolume) {
+        playerVolume.value = String(normalizedVolume);
+        playerVolume.style.setProperty('--volume-level', (normalizedVolume * 100) + '%');
+    }
+    if (video) video.volume = normalizedVolume;
 }
 
 // host sub-tabs (network, map & mode, modifiers, anticheat, playlist)

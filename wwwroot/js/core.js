@@ -37,10 +37,6 @@ window.external.receiveMessage(function (msg) {
         case 'status': showStatus(data.text, data.level || 'info'); break;
         case 'gameDir': setGameDir(data.path); break;
         case 'loadUserData': loadUserData(data); break;
-        case 'updateStatus': if (typeof applyUpdateStatus === 'function') applyUpdateStatus(data); break;
-        case 'updatePreferenceSaved':
-            if (!data.success && typeof applyUpdateStatus === 'function') applyUpdateStatus({ state: 'saveFailed' });
-            break;
         case 'translations':
             // Native requests can complete out of order during startup. Keep
             // the saved/most recently selected locale authoritative.

@@ -59,23 +59,6 @@
 .theme-toggle-label { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .theme-toggle-desc { font-size: 12px; color: var(--text-muted); }
 .language-field { margin-top: 10px; }
-.update-preference-card { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
-.update-preference-row { display: flex; align-items: center; gap: 14px; cursor: pointer; }
-.update-preference-copy { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; }
-.update-preference-row:focus-within .toggle-slider { box-shadow: 0 0 0 3px var(--accent-glow); }
-.update-preference-actions { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-.update-status { color: var(--text-muted); font-size: 12px; line-height: 1.45; }
-.update-status[data-state="ready"], .update-status[data-state="upToDate"] { color: var(--accent); }
-.update-status[data-state="failed"] { color: var(--danger, #e66); }
-.launcher-update-banner { position: sticky; top: 12px; z-index: 30; display: flex; align-items: center; gap: 14px; margin: 14px 40px 18px; padding: 15px 18px; border: 1px solid rgba(var(--accent-rgb), .48); border-radius: var(--radius-lg); background: linear-gradient(110deg, color-mix(in srgb, var(--bg-card) 88%, var(--accent) 12%), var(--bg-card)); box-shadow: 0 8px 24px rgba(var(--accent-rgb), .12); color: var(--text-primary); }
-.launcher-update-banner[hidden] { display: none; }
-.launcher-update-icon { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 12px; background: rgba(var(--accent-rgb), .15); color: var(--accent); }
-.launcher-update-copy { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
-.launcher-update-copy strong { color: var(--text-primary); font-size: 14px; }
-.launcher-update-copy span { color: var(--text-muted); font-size: 12px; line-height: 1.45; }
-.launcher-update-action { flex: 0 0 auto; }
-@media (max-width: 560px) { .launcher-update-banner { align-items: flex-start; flex-wrap: wrap; gap: 10px; margin: 8px 14px 14px; padding: 12px; } .launcher-update-copy { flex-basis: calc(100% - 60px); } .launcher-update-action { margin-left: 50px; } }
-@media (max-width: 560px) { .update-preference-actions { align-items: flex-start; flex-direction: column; } }
 
 .language-select-source { display: none; }
 .language-picker { width: 100%; }

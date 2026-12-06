@@ -186,12 +186,6 @@ public partial class MessageHandler
 			string? type = (string?)msg["type"];
 			switch (type)
 			{
-				case "checkForUpdates":
-					OnCheckForUpdates((bool?)msg["automatic"] ?? false);
-					break;
-				case "saveUpdatePreference":
-					SaveAutoUpdatePreference(msg);
-					break;
 				case "checkAuth":
 					OnCheckAuth();
 					break;

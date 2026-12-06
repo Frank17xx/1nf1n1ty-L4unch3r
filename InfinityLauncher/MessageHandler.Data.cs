@@ -100,29 +100,6 @@ public partial class MessageHandler
 		catch { }
 	}
 
-	private void SaveAutoUpdatePreference(JObject msg)
-	{
-		string filePath = Path.Combine(GetAppdataDir(), s_launcherSavedataFilename);
-		string tempPath = filePath + ".tmp";
-		try
-		{
-			if (msg["enabled"]?.Type != JTokenType.Boolean)
-				throw new InvalidDataException("Missing automatic update preference");
-
-			JObject root = File.Exists(filePath) ? JObject.Parse(File.ReadAllText(filePath)) : new JObject();
-			root["AutoUpdatesEnabled"] = (bool)msg["enabled"]!;
-			File.WriteAllText(tempPath, root.ToString());
-			File.Move(tempPath, filePath, overwrite: true);
-			Send(new JObject { ["type"] = "updatePreferenceSaved", ["success"] = true });
-		}
-		catch (Exception ex)
-		{
-			try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
-			Send(new JObject { ["type"] = "updatePreferenceSaved", ["success"] = false });
-			Console.Error.WriteLine("Could not save update preference: " + ex.Message);
-		}
-	}
-
 	private static bool IsValidColorTheme(string? theme) => theme is "vortex" or "aurora" or "ocean" or "sunset" or "berry" or "emerald" or "crimson" or "galaxy" or "candy" or "arctic" or "neon" or "volcanic";
 
 	private void SaveDarkModePreference(JObject msg)
@@ -191,7 +168,6 @@ public partial class MessageHandler
 		string filePath = Path.Combine(GetAppdataDir(), s_launcherSavedataFilename);
 		JObject response = new JObject { ["type"] = "loadUserData" };
 		response["game"] = m_selectedGame.ToString();
-		response["autoUpdatesEnabled"] = true;
 		string detectedDeviceIp = RadminSetup.TryGetRadminIp() ?? "";
 		if (!string.IsNullOrWhiteSpace(detectedDeviceIp))
 			response["detectedDeviceIP"] = detectedDeviceIp;
@@ -201,8 +177,6 @@ public partial class MessageHandler
 			try
 			{
 				JObject root = JObject.Parse(File.ReadAllText(filePath));
-				if (root["AutoUpdatesEnabled"]?.Type == JTokenType.Boolean)
-					response["autoUpdatesEnabled"] = (bool)root["AutoUpdatesEnabled"]!;
 				if (root["DarkMode"] != null) response["darkMode"] = root["DarkMode"];
 				response["colorTheme"] = IsValidColorTheme((string?)root["ColorTheme"]) ? (string?)root["ColorTheme"] : "vortex";
 				if (root["Language"] != null) response["language"] = (string?)root["Language"];

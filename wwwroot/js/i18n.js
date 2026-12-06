@@ -115,6 +115,7 @@ window.applyTranslationsTo = function(root) {
 window.applyDomTranslations = function() {
     document.body.style.visibility = '';
     window.applyTranslationsTo(document);
+    if (typeof window.renderLauncherUpdateBanner === 'function') window.renderLauncherUpdateBanner();
     if (typeof window.refreshTutorialCatalogLanguage === 'function') window.refreshTutorialCatalogLanguage();
     // The night option uses a map-dependent tooltip, so restore its translated warning
     // after the generic data-i18n-title pass above.

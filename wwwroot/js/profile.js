@@ -184,6 +184,72 @@ function applyPersistedColorTheme(theme) {
     applyColorTheme(theme || 'vortex');
 }
 
+function initializeUpdateSettings(data) {
+    const checkbox = document.getElementById('autoUpdatesEnabled');
+    if (!checkbox) return;
+    checkbox.checked = data?.autoUpdatesEnabled !== false;
+    applyUpdateStatus({ state: checkbox.checked ? 'idle' : 'disabled' });
+    if (checkbox.checked && !window._autoUpdateStartupCheckSent) {
+        window._autoUpdateStartupCheckSent = true;
+        send('checkForUpdates', { automatic: true });
+    }
+}
+
+function onAutoUpdatesChanged() {
+    const enabled = !!document.getElementById('autoUpdatesEnabled')?.checked;
+    send('saveUpdatePreference', { enabled: enabled });
+    if (enabled) send('checkForUpdates', { automatic: true });
+    else applyUpdateStatus({ state: 'disabled' });
+}
+
+function checkForUpdatesNow() {
+    send('checkForUpdates', { automatic: false });
+}
+
+function openUpdateSettings() {
+    switchTab('profile');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        const scroller = document.querySelector('.content');
+        const section = document.getElementById('profileUpdatesSection');
+        if (!scroller || !section) return;
+        const banner = document.getElementById('launcherUpdateBanner');
+        const reservedTop = banner && !banner.hidden ? banner.getBoundingClientRect().height + 28 : 20;
+        const scrollerTop = scroller.getBoundingClientRect().top;
+        const sectionTop = section.getBoundingClientRect().top;
+        const targetScroll = scroller.scrollTop + sectionTop - scrollerTop - reservedTop;
+        scroller.scrollTo({ top: Math.max(0, targetScroll), behavior: 'smooth' });
+    }));
+}
+
+function applyUpdateStatus(data) {
+    window._launcherUpdateStatus = data || { state: 'idle' };
+    const status = document.getElementById('updateStatus');
+    const button = document.getElementById('checkForUpdatesBtn');
+    const state = data?.state || 'idle';
+    const variables = { version: data?.version || '', progress: Number(data?.progress) || 0 };
+    if (status) {
+        status.textContent = t('profile.updates_status_' + state, variables);
+        status.dataset.state = state;
+    }
+    if (button) button.disabled = state === 'checking' || state === 'downloading';
+    renderLauncherUpdateBanner();
+}
+
+function renderLauncherUpdateBanner() {
+    const banner = document.getElementById('launcherUpdateBanner');
+    if (!banner) return;
+    const data = window._launcherUpdateStatus || {};
+    const state = data.state || 'idle';
+    const visible = state === 'downloading' || state === 'ready';
+    banner.hidden = !visible;
+    if (!visible) return;
+    const variables = { version: data.version || '', progress: Number(data.progress) || 0 };
+    const title = document.getElementById('launcherUpdateTitle');
+    const message = document.getElementById('launcherUpdateMessage');
+    if (title) title.textContent = t('updates.banner_title', variables);
+    if (message) message.textContent = t(state === 'ready' ? 'updates.banner_ready' : 'updates.banner_downloading', variables);
+}
+
 // This file is concatenated inside the app's ready callback; expose handlers
 // used by inline HTML events and backend data loading on the window object.
 Object.assign(window, {
@@ -201,7 +267,13 @@ Object.assign(window, {
     onProfileAvatarSelected,
     updateProfileWidget,
     selectColorTheme,
-    applyPersistedColorTheme
+    applyPersistedColorTheme,
+    initializeUpdateSettings,
+    onAutoUpdatesChanged,
+    checkForUpdatesNow,
+    openUpdateSettings,
+    applyUpdateStatus,
+    renderLauncherUpdateBanner
 });
 
 applyPersistedColorTheme(document.body.dataset.colorTheme || 'vortex');

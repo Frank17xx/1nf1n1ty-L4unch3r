@@ -28,6 +28,8 @@ Desktop.ini
 # Python
 __pycache__/
 
+# Local Velopack CLI tool installation
+tools/velopack-cli/
 
 # Private tutorial publishing helper (keep local, never publish to GitHub)
 /Agregar-Tutorial.cmd

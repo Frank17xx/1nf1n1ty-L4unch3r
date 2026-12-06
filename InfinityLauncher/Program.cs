@@ -241,6 +241,19 @@ internal static class Program
 	[STAThread]
 	private static void Main(string[] args)
 	{
+		MessageHandler? radminHandler = null;
+		Velopack.VelopackApp.Build()
+			.OnFirstRun(version =>
+			{
+				// The setup already opens the launcher. On that first launch make
+				// sure Radmin VPN is present, without blocking the UI.
+				Task.Run(async () =>
+				{
+					bool installed = await RadminSetup.EnsureInstalledAsync();
+					radminHandler?.NotifyRadminReady(installed);
+				});
+			})
+			.Run();
 		try
 		{
 #if WINDOWS
@@ -249,15 +262,7 @@ internal static class Program
 
 			string colorTheme = LoadColorThemePreference();
 			var handler = new MessageHandler();
-			// Ensure Radmin VPN is present in the background without blocking the UI.
-			if (OperatingSystem.IsWindows())
-			{
-				_ = Task.Run(async () =>
-				{
-					bool installed = await RadminSetup.EnsureInstalledAsync();
-					handler.NotifyRadminReady(installed);
-				});
-			}
+			radminHandler = handler;
 			string html = ResourceBuilder.BuildHtml(Assembly.GetExecutingAssembly())
 				.Replace("{{COLOR_THEME}}", colorTheme)
 				.Replace("{{INITIAL_BACKGROUND}}", GetInitialThemeBackground(colorTheme));

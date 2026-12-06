@@ -253,6 +253,7 @@ function loadUserData(data) {
         document.getElementById('username').value = data.username;
     }
     if (typeof window.initializeProfileSettings === 'function') window.initializeProfileSettings(data);
+    if (typeof window.initializeUpdateSettings === 'function') window.initializeUpdateSettings(data);
     if (typeof applyPersistedColorTheme === 'function') {
         applyPersistedColorTheme(data.colorTheme || document.body.dataset.colorTheme || 'vortex');
     }

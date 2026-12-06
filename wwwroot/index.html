@@ -164,6 +164,16 @@
             </div>
         </nav>
 <main class="content">
+                <div class="launcher-update-banner" id="launcherUpdateBanner" role="status" aria-live="polite" hidden>
+                    <div class="launcher-update-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>
+                    </div>
+                    <div class="launcher-update-copy">
+                        <strong id="launcherUpdateTitle"></strong>
+                        <span id="launcherUpdateMessage"></span>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm launcher-update-action" onclick="openUpdateSettings()" data-i18n="updates.banner_action">Ver estado</button>
+                </div>
 <div class="tab-content active" id="tab-join">
                 <div class="tab-header-row">
                     <div class="tab-header">
@@ -368,6 +378,23 @@
         <div class="form-group profile-field">
             <label class="field-label" for="additionalArgs" data-i18n="profile.launch_args_label">Launch Arguments</label>
             <input type="text" id="additionalArgs" class="text-input" placeholder="Optional extra arguments" data-i18n-placeholder="profile.launch_args_placeholder" oninput="onProfileFieldChanged()">
+        </div>
+    </section>
+    <section class="profile-section" id="profileUpdatesSection">
+        <div class="profile-section-title" data-i18n="profile.updates_section">Launcher Updates</div>
+        <div class="update-preference-card">
+            <label class="update-preference-row">
+                <input type="checkbox" id="autoUpdatesEnabled" class="toggle-input" checked onchange="onAutoUpdatesChanged()">
+                <span class="toggle-slider" aria-hidden="true"></span>
+                <span class="update-preference-copy">
+                    <span class="theme-toggle-label" data-i18n="profile.updates_auto_label">Download updates automatically</span>
+                    <span class="theme-toggle-desc" data-i18n="profile.updates_auto_desc">Check when the launcher starts and download updates in the background.</span>
+                </span>
+            </label>
+            <div class="update-preference-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="checkForUpdatesBtn" onclick="checkForUpdatesNow()" data-i18n="profile.updates_check_btn">Check for updates</button>
+                <span id="updateStatus" class="update-status" aria-live="polite" data-i18n="profile.updates_status_idle">Updates are checked when the launcher starts.</span>
+            </div>
         </div>
     </section>
 </div>

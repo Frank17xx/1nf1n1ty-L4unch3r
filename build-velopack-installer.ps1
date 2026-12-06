@@ -89,17 +89,27 @@ Write-Host "Packaging Infinity Launcher $version..." -ForegroundColor Cyan
     --packAuthors Infinity `
     --packTitle 'Infinity Launcher' `
     --icon (Join-Path $root 'assets\infinityicons\ico\Infinity.ico') `
-    --outputDir $releaseDir `
-    --noInst true `
-    --noPortable true
+    --outputDir $releaseDir
 if ($LASTEXITCODE -ne 0) { throw "Velopack packaging failed with exit code $LASTEXITCODE" }
 
 # Keep the runnable copy in the distribution folder in sync with the staged build.
 Copy-Item -Path (Join-Path $stageDir '*') -Destination $distributionDir -Recurse -Force
 
-$updatePackage = Join-Path $releaseDir "InfinityLauncher-$version-full.nupkg"
-$releaseFeed = Join-Path $releaseDir 'releases.win.json'
-if (-not (Test-Path -LiteralPath $updatePackage)) { throw "Velopack did not create the update package: $updatePackage" }
-if (-not (Test-Path -LiteralPath $releaseFeed)) { throw "Velopack did not create the update feed: $releaseFeed" }
-Write-Host "`nInfinity Launcher update package ready: $updatePackage" -ForegroundColor Green
-Write-Host "Update feed ready: $releaseFeed" -ForegroundColor Green
+$setup = Join-Path $releaseDir 'InfinityLauncher-win-Setup.exe'
+if (-not (Test-Path -LiteralPath $setup)) { throw "Velopack did not create the setup: $setup" }
+$easySetup = Join-Path $distributionDir 'Infinity-Launcher-Setup.exe'
+Copy-Item -LiteralPath $setup -Destination $easySetup -Force
+$namedSetup = Join-Path $distributionDir 'Infinity-Launcher-win-Setup.exe'
+Copy-Item -LiteralPath $setup -Destination $namedSetup -Force
+$portable = Join-Path $releaseDir 'InfinityLauncher-win-Portable.zip'
+if (-not (Test-Path -LiteralPath $portable)) { throw "Velopack did not create the portable package: $portable" }
+$namedPortable = Join-Path $distributionDir 'Infinity-Launcher-win-Portable.zip'
+Copy-Item -LiteralPath $portable -Destination $namedPortable -Force
+$legacySetup = Join-Path $distributionDir 'Infinity-Launcher-Velopack-Setup.exe'
+if (Test-Path -LiteralPath $legacySetup) {
+    Remove-Item -LiteralPath $legacySetup -Force
+}
+Write-Host "`nInfinity Launcher setup ready: $easySetup" -ForegroundColor Green
+Write-Host "Release setup name: $namedSetup" -ForegroundColor Green
+Write-Host "Portable package ready: $namedPortable" -ForegroundColor Green
+Write-Host ('Size: {0:N1} MB' -f ((Get-Item -LiteralPath $easySetup).Length / 1MB))
